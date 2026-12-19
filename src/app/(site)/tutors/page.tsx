@@ -92,9 +92,9 @@ export default async function TutorsPage({ searchParams }: { searchParams: Promi
             />
           ) : (
             <>
-              <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
                 {result.tutors.map((tu, i) => (
-                  <div key={tu.id} className="animate-fade-up" style={{ animationDelay: `${(i % 9) * 70}ms` }}>
+                  <div key={tu.id} className="min-w-0 animate-fade-up" style={{ animationDelay: `${(i % 9) * 70}ms` }}>
                     <TutorCard tutor={localizeTutor(tu, catalog, locale)} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={dict.card} index={i} />
                   </div>
                 ))}

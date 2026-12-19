@@ -23,7 +23,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         locale={locale}
         t={{ common: t.common, nav: t.nav, fx: t.fx }}
       />
-      <main id="main" className="pb-24 has-[[data-flush-footer]]:pb-0">{children}</main>
+      <main id="main" className="overflow-x-clip pb-24 has-[[data-flush-footer]]:pb-0">{children}</main>
       <Footer site={site} t={t.footer} />
       <FloatingContact site={site} t={t.common} />
     </>

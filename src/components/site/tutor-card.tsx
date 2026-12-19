@@ -47,21 +47,12 @@ export function TutorCard({ tutor, showRate = true, currency = 'ETB', t = EN, in
 
       {/* the sleeve */}
       <div className="relative z-10 flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-white shadow-soft ring-1 ring-ink/8 transition-shadow duration-500 group-hover:shadow-lift">
+        <div className="relative">
         <div className="relative h-28 overflow-hidden" style={{ background: color }}>
           <span className="absolute inset-0 opacity-25 [background:repeating-linear-gradient(-45deg,transparent_0_10px,rgba(255,255,255,0.35)_10px_11px)]" aria-hidden />
-          <span className="absolute -right-3 -bottom-8 font-display text-8xl leading-none font-bold text-white/15" aria-hidden>
+          <span className="absolute right-0 -bottom-8 font-display text-8xl leading-none font-bold text-white/15" aria-hidden>
             {tutor.display_name.split(' ').map((w) => w[0]).join('').slice(0, 2)}
           </span>
-          <div className="absolute bottom-0 left-5 translate-y-1/2">
-            <div className="relative">
-              <Avatar src={photoUrl(tutor.photo_path)} name={tutor.display_name} size={64} className="ring-4 ring-white" />
-              {tutor.is_verified && (
-                <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-white">
-                  <BadgeCheck className="size-5 text-c3" aria-label={t.verifiedTutor} />
-                </span>
-              )}
-            </div>
-          </div>
           {tutor.is_sample && <span className="absolute top-3 left-3"><SampleBadge t={t} /></span>}
           {showRate && tutor.hourly_rate ? (
             <span className="absolute top-3 right-3 rounded-2xl bg-white px-3 py-1.5 text-right leading-none shadow-md">
@@ -71,6 +62,17 @@ export function TutorCard({ tutor, showRate = true, currency = 'ETB', t = EN, in
           ) : null}
         </div>
 
+            <div className="absolute bottom-0 left-5 translate-y-1/2">
+            <div className="relative">
+              <Avatar src={photoUrl(tutor.photo_path)} name={tutor.display_name} size={64} className="ring-4 ring-white" />
+              {tutor.is_verified && (
+                <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-white">
+                  <BadgeCheck className="size-5 text-c3" aria-label={t.verifiedTutor} />
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
         <div className="flex flex-1 flex-col p-5 pt-11">
           <h3 className="truncate font-sans text-lg font-bold group-hover:text-brand-700">{tutor.display_name}</h3>
           <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-muted">

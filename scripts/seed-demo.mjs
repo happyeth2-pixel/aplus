@@ -6,7 +6,7 @@ import { loadEnv } from './_env.mjs'
 
 const { url, key, domain } = loadEnv()
 const supabase = createClient(url, key, { auth: { persistSession: false } })
-const PREFIX = '+25179900' // reserved-looking range used only for demo accounts
+const PREFIX = '+251799000' // + 3 digits = 9 digits after 251; range used only for demo accounts
 
 if (process.argv.includes('--remove')) {
   const { data } = await supabase.from('tutors').select('id').eq('is_sample', true)
@@ -20,12 +20,37 @@ const ids = async (table, names) => {
   return (data ?? []).map((r) => r.id)
 }
 
-const DEMO = [
-  { first: 'Demo', last: 'Tutor A', gender: 'female', edu: 'BA / BSc / BEd', inst: 'Sample University', field: 'Mathematics', years: 4, rate: 350, subjects: ['Mathematics', 'Physics', 'Grade 12 National Exam Prep'], grades: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'], areas: ['Bole', 'Yeka'] },
-  { first: 'Demo', last: 'Tutor B', gender: 'male', edu: 'University student', inst: 'Sample University', field: 'Biology', years: 1, rate: 200, subjects: ['Biology', 'Chemistry', 'General Science'], grades: ['Grade 7', 'Grade 8', 'Grade 9'], areas: ['Kirkos', 'Lideta', 'Arada'], student: true },
-  { first: 'Demo', last: 'Tutor C', gender: 'female', edu: 'Certified teacher (TTC)', inst: 'Sample Teachers College', field: 'Primary education', years: 8, rate: 250, subjects: ['Reading & Phonics', 'English', 'Amharic', 'Mathematics'], grades: ['KG', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4'], areas: ['Bole', 'Nifas Silk-Lafto'] },
-  { first: 'Demo', last: 'Tutor D', gender: 'male', edu: 'MA / MSc', inst: 'Sample University', field: 'English literature', years: 6, rate: 400, subjects: ['English', 'SAT / IGCSE'], grades: ['Grade 10', 'Grade 11', 'Grade 12', 'International curriculum'], areas: ['Bole', 'Kirkos', 'Yeka'] },
+// 20 clearly-labelled demo profiles ("Demo Tutor A" … "Demo Tutor T"), generated with some variety.
+const PROFILES = [
+  { field: 'Mathematics', subjects: ['Mathematics', 'Physics', 'Grade 12 National Exam Prep'], grades: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'] },
+  { field: 'Biology', subjects: ['Biology', 'Chemistry', 'General Science'], grades: ['Grade 7', 'Grade 8', 'Grade 9'] },
+  { field: 'Primary education', subjects: ['Reading & Phonics', 'English', 'Amharic', 'Mathematics'], grades: ['KG', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4'] },
+  { field: 'English literature', subjects: ['English', 'SAT / IGCSE'], grades: ['Grade 10', 'Grade 11', 'Grade 12', 'International curriculum'] },
+  { field: 'Chemistry', subjects: ['Chemistry', 'Biology', 'Grade 8 Regional Exam Prep'], grades: ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'] },
+  { field: 'Computer science', subjects: ['ICT / Computer', 'Mathematics'], grades: ['Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'] },
+  { field: 'Languages', subjects: ['Afaan Oromo', 'Amharic', 'English'], grades: ['Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6'] },
+  { field: 'Physics', subjects: ['Physics', 'Mathematics'], grades: ['Grade 11', 'Grade 12'] },
+  { field: 'Social sciences', subjects: ['Social Studies', 'History', 'Geography', 'Citizenship'], grades: ['Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'] },
+  { field: 'Economics', subjects: ['Economics', 'Mathematics'], grades: ['Grade 11', 'Grade 12'] },
+  { field: 'Early childhood', subjects: ['Reading & Phonics', 'Environmental Science', 'Mathematics'], grades: ['KG', 'Grade 1', 'Grade 2'] },
+  { field: 'Mathematics education', subjects: ['Mathematics', 'Grade 6 Regional Exam Prep'], grades: ['Grade 4', 'Grade 5', 'Grade 6'] },
 ]
+const EDU = ['BA / BSc / BEd', 'University student', 'Certified teacher (TTC)', 'MA / MSc']
+const AREAS = ['Bole', 'Yeka', 'Kirkos', 'Lideta', 'Arada', 'Nifas Silk-Lafto', 'Kolfe Keranio', 'Gullele', 'Akaky Kaliti', 'Lemi Kura', 'Addis Ketema']
+const DEMO = Array.from({ length: 20 }, (_, i) => {
+  const p = PROFILES[i % PROFILES.length]
+  const edu = EDU[i % EDU.length]
+  return {
+    first: 'Demo', last: `Tutor ${String.fromCharCode(65 + i)}`,
+    gender: i % 2 ? 'male' : 'female',
+    edu, inst: edu.includes('TTC') ? 'Sample Teachers College' : 'Sample University', field: p.field,
+    student: edu === 'University student',
+    years: edu === 'University student' ? 1 + (i % 2) : 2 + ((i * 3) % 9),
+    rate: 180 + ((i * 37) % 9) * 30,
+    subjects: p.subjects, grades: p.grades,
+    areas: [AREAS[i % AREAS.length], AREAS[(i + 3) % AREAS.length]],
+  }
+})
 
 for (const [i, d] of DEMO.entries()) {
   const phone = `${PREFIX}${String(i + 1).padStart(3, '0')}`

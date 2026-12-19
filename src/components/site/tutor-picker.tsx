@@ -107,9 +107,9 @@ export function TutorPicker({
       {list.length === 0 ? (
         <p className="mt-10 rounded-3xl bg-white p-8 text-center font-semibold text-muted ring-1 ring-ink/8">{t.noMatch}</p>
       ) : (
-        <div key={key} className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={key} className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {list.slice(0, 9).map((tu, i) => (
-            <div key={tu.id} className="animate-fade-up" style={{ animationDelay: `${i * 70}ms` }}>
+            <div key={tu.id} className="min-w-0 animate-fade-up" style={{ animationDelay: `${i * 70}ms` }}>
               <TutorCard tutor={tu} showRate={showRate} currency={currency} t={card} index={i} />
             </div>
           ))}
