@@ -128,6 +128,10 @@ export function HomeForm({ v }: { v: HomeSettings }) {
       <TextField label="Homepage headline" name="hero_title" defaultValue={v.hero_title} />
       <TextArea label="Homepage sub-heading" name="hero_subtitle" rows={2} defaultValue={v.hero_subtitle} />
       <TextField label="Announcement bar (optional)" name="announcement" defaultValue={v.announcement} hint="Shown at the top of every page, e.g. “Grade 12 exam prep groups now open”." />
+      <p className="border-t border-ink/8 pt-4 text-sm font-semibold">Amharic version (shown when visitors choose አማርኛ)</p>
+      <TextField label="Headline (Amharic)" name="hero_title_am" lang="am" defaultValue={v.hero_title_am} />
+      <TextArea label="Sub-heading (Amharic)" name="hero_subtitle_am" lang="am" rows={2} defaultValue={v.hero_subtitle_am} />
+      <TextField label="Announcement (Amharic, optional)" name="announcement_am" lang="am" defaultValue={v.announcement_am} hint="Leave empty to show the English announcement." />
       <SubmitButton>Save</SubmitButton>
     </ActionForm>
   )

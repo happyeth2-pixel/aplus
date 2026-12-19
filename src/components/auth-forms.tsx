@@ -5,15 +5,19 @@ import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { login, registerParent, registerTutor } from '@/app/actions/auth'
 import { ActionForm, Field, PhoneField, SubmitButton, TextField, useFieldError } from '@/components/ui/form'
+import { DICTIONARIES, type Dict } from '@/lib/i18n/dictionaries'
 
-function PasswordField({ name, label, autoComplete }: { name: string; label: string; autoComplete: string }) {
+type A = Dict['auth']
+const EN = DICTIONARIES.en.auth
+
+function PasswordField({ name, label, autoComplete, t = EN }: { name: string; label: string; autoComplete: string; t?: A }) {
   const [show, setShow] = useState(false)
   return (
     <Field label={label} name={name} required>
       {(a) => (
         <div className="relative">
           <input type={show ? 'text' : 'password'} name={name} required minLength={6} autoComplete={autoComplete} className="field-input pr-11" {...a} />
-          <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted hover:text-ink" aria-label={show ? 'Hide password' : 'Show password'}>
+          <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted hover:text-ink" aria-label={show ? t.hidePassword : t.showPassword}>
             {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         </div>
@@ -22,16 +26,16 @@ function PasswordField({ name, label, autoComplete }: { name: string; label: str
   )
 }
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, t = EN }: { next?: string; t?: A }) {
   return (
     <ActionForm action={login} className="space-y-5">
       <input type="hidden" name="next" value={next ?? ''} />
-      <PhoneField name="phone" required autoFocus />
-      <PasswordField name="password" label="Password" autoComplete="current-password" />
+      <PhoneField label={t.phone} hint={t.phoneHint} name="phone" required autoFocus />
+      <PasswordField name="password" label={t.password} autoComplete="current-password" t={t} />
       <div className="flex justify-end">
-        <Link href="/forgot-password" className="text-sm font-medium text-brand-700 hover:underline">Forgot password?</Link>
+        <Link href="/forgot-password" className="text-sm font-medium text-brand-700 hover:underline">{t.forgot}</Link>
       </div>
-      <SubmitButton className="w-full" size="lg" pendingText="Logging in…">Log in</SubmitButton>
+      <SubmitButton className="w-full" size="lg" pendingText={t.loggingIn}>{t.loginButton}</SubmitButton>
     </ActionForm>
   )
 }
@@ -49,28 +53,28 @@ function AcceptBox({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function RegisterForm({ role, referral }: { role: 'parent' | 'tutor'; referral?: { enabled: boolean; code?: string } }) {
+export function RegisterForm({ role, referral, t = EN }: { role: 'parent' | 'tutor'; referral?: { enabled: boolean; code?: string }; t?: A }) {
   return (
     <ActionForm action={role === 'parent' ? registerParent : registerTutor} className="space-y-5">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      <TextField label="Full name" name="full_name" required autoComplete="name" placeholder="e.g. Hanna Tesfaye" />
-      <PhoneField name="phone" required hint="This will be your username. Use a number you answer — our office will call it." />
-      <PasswordField name="password" label="Create a password" autoComplete="new-password" />
-      <PasswordField name="confirm_password" label="Repeat password" autoComplete="new-password" />
+      <TextField label={t.fullName} name="full_name" required autoComplete="name" placeholder={t.fullNamePh} />
+      <PhoneField label={t.phone} name="phone" required hint={t.usernameHint} />
+      <PasswordField name="password" label={t.createPassword} autoComplete="new-password" t={t} />
+      <PasswordField name="confirm_password" label={t.repeatPassword} autoComplete="new-password" t={t} />
       {role === 'parent' && referral?.enabled && (
         <TextField
-          label="Referral code (optional)"
+          label={t.referral}
           name="referral_code"
           defaultValue={referral.code ?? ''}
           maxLength={12}
           autoCapitalize="characters"
           placeholder="e.g. K7M2QX"
-          hint="From a family who recommended us."
+          hint={t.referralHint}
         />
       )}
       {role === 'parent' ? (
         <AcceptBox>
-          I agree that the agency may call me about my requests, and that tutoring arrangements are made through the agency.
+          {t.acceptParent}
         </AcceptBox>
       ) : (
         <AcceptBox>
@@ -78,8 +82,8 @@ export function RegisterForm({ role, referral }: { role: 'parent' | 'tutor'; ref
           arrange private lessons with families introduced by the agency outside the agency.
         </AcceptBox>
       )}
-      <SubmitButton className="w-full" size="lg" pendingText="Creating account…">
-        {role === 'parent' ? 'Create account' : 'Create account & start application'}
+      <SubmitButton className="w-full" size="lg" pendingText={t.creating}>
+        {role === 'parent' ? t.create : 'Create account & start application'}
       </SubmitButton>
     </ActionForm>
   )

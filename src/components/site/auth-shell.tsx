@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { BadgeCheck } from 'lucide-react'
+import { DICTIONARIES, type Dict } from '@/lib/i18n/dictionaries'
 
-export function AuthShell({ title, subtitle, children, aside }: { title: string; subtitle?: ReactNode; children: ReactNode; aside?: ReactNode }) {
+export function AuthShell({ title, subtitle, children, aside, t = DICTIONARIES.en.auth }: { title: string; subtitle?: ReactNode; children: ReactNode; aside?: ReactNode; t?: Dict['auth'] }) {
   return (
     <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:items-center">
       <div className="hidden lg:block">
@@ -10,9 +11,9 @@ export function AuthShell({ title, subtitle, children, aside }: { title: string;
           <div className="absolute -right-16 -bottom-16 size-72 rounded-full bg-brand-600/40 blur-3xl" aria-hidden />
           {aside ?? (
             <>
-              <h2 className="text-3xl font-semibold">Learning that comes home.</h2>
+              <h2 className="text-3xl font-semibold">{t.shellTitle}</h2>
               <ul className="mt-8 space-y-4 text-brand-50/90">
-                {['Verified, interviewed tutors', 'Matched to your child’s grade and needs', 'Office support by phone and WhatsApp', 'Trial lesson and free replacement'].map((t) => (
+                {t.shellPoints.map((t) => (
                   <li key={t} className="flex items-center gap-3"><BadgeCheck className="size-5 text-gold-300" /> {t}</li>
                 ))}
               </ul>

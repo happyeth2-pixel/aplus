@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Fraunces, Noto_Sans_Ethiopic, Plus_Jakarta_Sans } from 'next/font/google'
 import { SITE_URL } from '@/lib/env'
 import { getSettings } from '@/lib/settings'
+import { getLocale } from '@/lib/i18n/server'
 import './globals.css'
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
@@ -25,9 +26,10 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale()
   return (
-    <html lang="en" className={`${jakarta.variable} ${fraunces.variable} ${ethiopic.variable}`}>
+    <html lang={locale} className={`${jakarta.variable} ${fraunces.variable} ${ethiopic.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   )

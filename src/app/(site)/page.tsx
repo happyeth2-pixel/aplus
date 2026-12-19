@@ -15,7 +15,8 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
-import { getSettings } from '@/lib/settings'
+import { DEFAULT_SETTINGS, getSettings } from '@/lib/settings'
+import { getDict, localizeCatalog, localizeTutor } from '@/lib/i18n/server'
 import { getCatalog } from '@/lib/catalog'
 import { getFeaturedTutors } from '@/lib/tutors'
 import { createPublicClient } from '@/lib/supabase/public'
@@ -31,27 +32,23 @@ async function getTestimonials() {
   return (data ?? []) as { id: number; author_name: string; author_role: string | null; body: string; rating: number | null }[]
 }
 
-const PARENT_STEPS = [
-  { title: 'Tell us what you need', text: 'Send a request online, call or WhatsApp us with your child’s grade, subjects and area.' },
-  { title: 'We call you', text: 'Our team discusses your child’s needs, schedule, budget and any tutor preferences.' },
-  { title: 'Meet your tutor', text: 'We propose a verified tutor and arrange a trial lesson so you can decide with confidence.' },
-  { title: 'We stay with you', text: 'We follow up on progress and replace the tutor quickly if it is not the right fit.' },
-]
-
-const TRUST = [
-  { icon: IdCard, title: 'Identity checked', text: 'Government ID verified in person for every tutor.' },
-  { icon: FileCheck2, title: 'Qualifications verified', text: 'Degrees, transcripts and student IDs reviewed by our office.' },
-  { icon: UserCheck, title: 'Interviewed & guaranteed', text: 'Each tutor is interviewed and has a recorded guarantor.' },
-  { icon: RefreshCcw, title: 'Free replacement', text: 'Not the right fit? We propose another tutor.' },
-]
+const TRUST_ICONS = [IdCard, FileCheck2, UserCheck, RefreshCcw]
+const WHY_ICONS = [PhoneCall, CalendarCheck, HeartHandshake]
 
 export default async function HomePage() {
-  const [{ site, home, pricing, registration }, catalog, tutors, testimonials] = await Promise.all([
+  const [{ site, home, pricing, registration }, rawCatalog, rawTutors, testimonials, { locale, t }] = await Promise.all([
     getSettings(),
     getCatalog(),
     getFeaturedTutors(6),
     getTestimonials(),
+    getDict(),
   ])
+  const h = t.home
+  const catalog = localizeCatalog(rawCatalog, locale)
+  const tutors = rawTutors.map((tu) => localizeTutor(tu, catalog, locale))
+  const am = locale === 'am'
+  const heroTitle = am ? home.hero_title_am || DEFAULT_SETTINGS.home.hero_title_am : home.hero_title
+  const heroSubtitle = am ? home.hero_subtitle_am || DEFAULT_SETTINGS.home.hero_subtitle_am : home.hero_subtitle
   const examSubjects = catalog.subjects.filter((s) => s.category === 'exam')
   const subjectGroups = catalog.subjects.filter((s) => s.category !== 'exam').slice(0, 12)
 
@@ -65,24 +62,24 @@ export default async function HomePage() {
         <div className="container-page relative grid items-center gap-14 pt-10 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-16 lg:pb-28">
           <div className="animate-fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-brand-700 backdrop-blur">
-              <ShieldCheck className="size-4" aria-hidden /> Verified home tutors · Addis Ababa
+              <ShieldCheck className="size-4" aria-hidden /> {h.badge}
             </p>
             <h1 className="mt-6 text-4xl leading-[1.05] font-semibold sm:text-5xl lg:text-6xl">
-              {home.hero_title}
+              {heroTitle}
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{home.hero_subtitle}</p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{heroSubtitle}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/request" size="lg">
-                Request a tutor <ArrowRight className="size-5" />
+                {t.common.requestTutor} <ArrowRight className="size-5" />
               </ButtonLink>
               <ButtonLink href="/tutors" size="lg" variant="secondary">
-                Browse tutors
+                {t.common.browseTutors}
               </ButtonLink>
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> No account needed</li>
-              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> {site.callback_promise}</li>
-              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> KG – Grade 12</li>
+              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> {h.noAccount}</li>
+              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> {am ? 'በቅርቡ መልሰን እንደውልልዎታለን' : site.callback_promise}</li>
+              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> {h.kg12}</li>
             </ul>
           </div>
 
@@ -90,13 +87,13 @@ export default async function HomePage() {
           <div className="relative mx-auto w-full max-w-md animate-fade-up [animation-delay:150ms] lg:max-w-none">
             <div className="card relative z-10 p-6">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">Tutor verification</p>
+                <p className="text-sm font-semibold">{h.verification}</p>
                 <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
-                  <BadgeCheck className="size-3.5" /> Every tutor
+                  <BadgeCheck className="size-3.5" /> {h.everyTutor}
                 </span>
               </div>
               <ul className="mt-5 space-y-3.5">
-                {['Identity document checked', 'Education certificates verified', 'In-person interview', 'Guarantor recorded', 'Profile approved by our office'].map((t, i) => (
+                {h.checks.map((t, i) => (
                   <li key={t} className="flex items-center gap-3 animate-fade-up" style={{ animationDelay: `${300 + i * 120}ms` }}>
                     <span className="grid size-7 place-items-center rounded-full bg-brand-600 text-white"><CheckCircle2 className="size-4" /></span>
                     <span className="text-[15px]">{t}</span>
@@ -105,26 +102,28 @@ export default async function HomePage() {
               </ul>
             </div>
             <div className="card absolute -bottom-32 -left-8 z-20 hidden w-60 animate-float p-4 sm:block">
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">Your request</p>
+              <p className="text-xs font-semibold tracking-wide text-muted uppercase">{h.yourRequest}</p>
               <ol className="mt-3 space-y-2 text-sm">
-                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-brand-600" /> Received</li>
-                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-brand-600" /> We call you</li>
-                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-gold-400" /> Tutor proposed</li>
-                <li className="flex items-center gap-2 text-muted"><span className="size-2 rounded-full bg-ink/20" /> Lessons begin</li>
+                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-brand-600" /> {h.track[0]}</li>
+                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-brand-600" /> {h.track[1]}</li>
+                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-gold-400" /> {h.track[2]}</li>
+                <li className="flex items-center gap-2 text-muted"><span className="size-2 rounded-full bg-ink/20" /> {h.track[3]}</li>
               </ol>
             </div>
             <div className="absolute -top-6 -right-4 z-0 hidden size-32 rotate-12 rounded-3xl bg-gold-300 sm:block" aria-hidden />
           </div>
         </div>
         <div className="container-page relative pb-8 sm:mt-16 lg:mt-10">
-          <QuickSearch catalog={catalog} />
+          <QuickSearch catalog={catalog} t={t.search} />
         </div>
       </section>
 
       {/* Trust pillars */}
       <section className="container-page py-16">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {TRUST.map(({ icon: Icon, title, text }) => (
+          {h.trust.map(({ title, text }, i) => {
+            const Icon = TRUST_ICONS[i]
+            return (
             <div key={title} className="group rounded-2xl border border-ink/8 bg-white/70 p-6 transition hover:border-brand-200 hover:bg-white">
               <div className="grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white">
                 <Icon className="size-6" aria-hidden />
@@ -132,35 +131,36 @@ export default async function HomePage() {
               <h3 className="mt-4 font-sans text-base font-semibold">{title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
             </div>
-          ))}
+            )
+          })}
         </div>
       </section>
 
       {/* How it works */}
       <section className="container-page py-16">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHeading eyebrow="How it works" title="A tutor in four simple steps" description="You never have to negotiate with strangers. Our office handles matching, scheduling and follow-up." />
-          <ButtonLink href="/how-it-works" variant="secondary">See the full process <ArrowRight className="size-4" /></ButtonLink>
+          <SectionHeading eyebrow={h.howEyebrow} title={h.howTitle} description={h.howText} />
+          <ButtonLink href="/how-it-works" variant="secondary">{h.seeProcess} <ArrowRight className="size-4" /></ButtonLink>
         </div>
-        <div className="mt-10"><Steps steps={PARENT_STEPS} /></div>
+        <div className="mt-10"><Steps steps={h.steps} /></div>
       </section>
 
       {/* Tutors */}
       <section className="py-16">
         <div className="container-page">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <SectionHeading eyebrow="Our tutors" title="Meet some of our verified tutors" description="University graduates, experienced teachers and top university students — all reviewed by our team." />
-            <ButtonLink href="/tutors" variant="secondary">View all tutors <ArrowRight className="size-4" /></ButtonLink>
+            <SectionHeading eyebrow={h.tutorsEyebrow} title={h.tutorsTitle} description={h.tutorsText} />
+            <ButtonLink href="/tutors" variant="secondary">{h.viewAll} <ArrowRight className="size-4" /></ButtonLink>
           </div>
           {tutors.length > 0 ? (
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {tutors.map((t) => <TutorCard key={t.id} tutor={t} showRate={pricing.show_tutor_rates} currency={pricing.currency} />)}
+              {tutors.map((tu) => <TutorCard key={tu.id} tutor={tu} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={t.card} />)}
             </div>
           ) : (
             <div className="mt-10 card flex flex-col items-center gap-4 p-10 text-center">
               <Users className="size-10 text-brand-600" aria-hidden />
-              <p className="max-w-lg text-muted">Our tutor profiles are being verified and will appear here soon. You can still send a request now — we match families with tutors every day.</p>
-              <ButtonLink href="/request">Request a tutor</ButtonLink>
+              <p className="max-w-lg text-muted">{h.noTutors}</p>
+              <ButtonLink href="/request">{t.common.requestTutor}</ButtonLink>
             </div>
           )}
         </div>
@@ -170,21 +170,21 @@ export default async function HomePage() {
       <section className="container-page py-16">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <SectionHeading eyebrow="Subjects" title="Every subject from KG to Grade 12" description="Ethiopian curriculum, English-medium and international schools." />
+            <SectionHeading eyebrow={h.subjectsEyebrow} title={h.subjectsTitle} description={h.subjectsText} />
             <div className="mt-8 flex flex-wrap gap-2">
               {subjectGroups.map((s) => (
                 <Link key={s.id} href={`/tutors?subject=${s.id}`} className="rounded-full border border-ink/10 bg-white px-4 py-2 text-sm font-medium transition hover:border-brand-400 hover:text-brand-700">
                   {s.name}
                 </Link>
               ))}
-              <Link href="/subjects" className="rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:underline">All subjects →</Link>
+              <Link href="/subjects" className="rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:underline">{h.allSubjects}</Link>
             </div>
           </div>
           <div className="relative overflow-hidden rounded-3xl bg-brand-800 p-8 text-white sm:p-10">
             <div className="absolute -right-10 -bottom-10 size-56 rounded-full bg-brand-600/50 blur-2xl" aria-hidden />
             <GraduationCap className="size-10 text-gold-300" aria-hidden />
-            <h3 className="mt-5 text-3xl font-semibold">National exam preparation</h3>
-            <p className="mt-3 max-w-md text-brand-100/85">Focused preparation for the Grade 6 and Grade 8 regional exams and the Grade 12 national exam, with practice on past papers.</p>
+            <h3 className="mt-5 text-3xl font-semibold">{h.examTitle}</h3>
+            <p className="mt-3 max-w-md text-brand-100/85">{h.examText}</p>
             <div className="relative mt-6 flex flex-wrap gap-2">
               {(examSubjects.length ? examSubjects : []).map((s) => (
                 <Link key={s.id} href={`/tutors?subject=${s.id}`} className="rounded-full bg-white/10 px-4 py-2 text-sm font-medium ring-1 ring-white/20 transition hover:bg-white/20">
@@ -199,7 +199,7 @@ export default async function HomePage() {
       {/* Testimonials (only real, admin-published ones) */}
       {testimonials.length > 0 && (
         <section className="container-page py-16">
-          <SectionHeading align="center" eyebrow="Families" title="What parents say" />
+          <SectionHeading align="center" eyebrow={h.familiesEyebrow} title={h.parentsSay} />
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {testimonials.map((t) => (
               <figure key={t.id} className="card flex flex-col p-6">
@@ -222,11 +222,9 @@ export default async function HomePage() {
       {/* Why us */}
       <section className="container-page py-16">
         <div className="grid gap-6 md:grid-cols-3">
-          {[
-            { icon: PhoneCall, title: 'Real people, by phone', text: 'Call or WhatsApp our office any time during working hours. We arrange everything for you.' },
-            { icon: CalendarCheck, title: 'Trial lesson', text: 'Start with a trial lesson so your child can meet the tutor before you commit.' },
-            { icon: HeartHandshake, title: 'Progress follow-up', text: 'We check in with you and your tutor regularly and act quickly on any concern.' },
-          ].map(({ icon: Icon, title, text }) => (
+          {h.why.map(({ title, text }, i) => {
+            const Icon = WHY_ICONS[i]
+            return (
             <div key={title} className="flex gap-4">
               <Icon className="mt-1 size-6 shrink-0 text-gold-500" aria-hidden />
               <div>
@@ -234,7 +232,8 @@ export default async function HomePage() {
                 <p className="mt-1.5 text-muted">{text}</p>
               </div>
             </div>
-          ))}
+            )
+          })}
         </div>
       </section>
 
@@ -243,10 +242,10 @@ export default async function HomePage() {
         <section className="container-page py-8">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-gold-200 bg-gold-50 p-8 sm:p-10 md:flex-row md:items-center">
             <div>
-              <h2 className="text-2xl font-semibold sm:text-3xl">Are you a teacher or university student?</h2>
-              <p className="mt-2 max-w-xl text-muted">Join our network of verified tutors and get matched with families near you.</p>
+              <h2 className="text-2xl font-semibold sm:text-3xl">{h.tutorCtaTitle}</h2>
+              <p className="mt-2 max-w-xl text-muted">{h.tutorCtaText}</p>
             </div>
-            <ButtonLink href="/become-a-tutor" variant="gold" size="lg">Apply to teach <ArrowRight className="size-5" /></ButtonLink>
+            <ButtonLink href="/become-a-tutor" variant="gold" size="lg">{h.applyToTeach} <ArrowRight className="size-5" /></ButtonLink>
           </div>
         </section>
       )}
@@ -255,11 +254,11 @@ export default async function HomePage() {
       <section className="container-page py-16">
         <div className="relative overflow-hidden rounded-[2rem] bg-ink px-8 py-14 text-center text-white sm:px-16">
           <div className="pattern-tibeb absolute inset-x-0 top-0 h-1.5 opacity-90" aria-hidden />
-          <h2 className="mx-auto max-w-2xl text-3xl font-semibold sm:text-4xl">Talk to our team today</h2>
-          <p className="mx-auto mt-4 max-w-xl text-white/75">Tell us about your child and we will recommend the right tutor. {site.office_hours}.</p>
+          <h2 className="mx-auto max-w-2xl text-3xl font-semibold sm:text-4xl">{h.finalTitle}</h2>
+          <p className="mx-auto mt-4 max-w-xl text-white/75">{h.finalText} {site.office_hours}.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/request" variant="gold" size="lg">Request a tutor</ButtonLink>
-            <ContactButtons site={site} size="lg" light />
+            <ButtonLink href="/request" variant="gold" size="lg">{t.common.requestTutor}</ButtonLink>
+            <ContactButtons site={site} size="lg" light t={t.common} />
           </div>
         </div>
       </section>

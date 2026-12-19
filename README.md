@@ -5,7 +5,7 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Postgres, A
 A public website plus parent, tutor and admin dashboards for an Ethiopian home-tutoring agency.
 Phone + WhatsApp are the main channels; login is **phone number + password** (no SMS, no email).
 
-## What is included (Phases 1 and 2)
+## What is included (Phases 1–3)
 
 **Public site:** home, tutor search (subject, grade, area, gender, experience, availability, max rate, sort, pagination),
 tutor profiles, request form (works without an account), how it works, subjects & grades, pricing, about, contact,
@@ -36,7 +36,14 @@ subjects / grades / areas, FAQs, testimonials, review moderation, messages & com
   - Admins: placements, invoices, payouts by tutor, and a yearly finance overview (billed, agency share, collected, owed by families, owed to tutors).
 - **Who sees what.** Parents never see the commission or the tutor's share. Tutors never see the parent's price or the commission. Both read through restricted database views.
 
-**Not yet built (Phase 3):** progress reports, parent review submission, referral tracking, Amharic UI, online payment gateway.
+**Families & trust (Phase 3):**
+- **Progress reports.** Tutors write a monthly report on each placement: summary, strengths, what to improve, next steps, and effort and understanding scores. Drafts are private. Once shared, the report is locked and the family is notified. Parents see reports on the placement page, where they are marked as read.
+- **Parent reviews.** A parent can review a tutor only after at least one confirmed lesson with that tutor, once per tutor. Reviews wait for approval under *Admin → Website content* before they appear on the tutor's profile, and they show the parent's first name only.
+- **Referrals.** Every parent has a referral code and a share link (`/register?ref=CODE`). A referral qualifies automatically when the referred family's first tuition invoice is paid, if the programme is enabled in Settings. Admins record how the reward was given under *Admin → Referrals*.
+- **Online payments with Chapa** (telebirr, CBE Birr, M-Pesa, cards). This is optional. It turns on when `CHAPA_SECRET_KEY` is set and an active payment method of type *Online* exists. The server checks every transaction with Chapa's verify API before recording it, so the redirect, callback and webhook never mark anything as paid by themselves. Recording is idempotent, so a payment is never counted twice. Manual payments keep working as before.
+- **Amharic.** A language switch (English / አማርኛ) covers the public site, the request form, login, parent sign-up and the parent menu. Subject, grade and area names come from the database's Amharic columns. The homepage headline has Amharic fields under *Settings → Homepage*. Admin and tutor dashboards, notifications and error messages are still English. **The Amharic text should be reviewed by a native speaker before launch.**
+
+**Not yet built:** Amharic for dashboards and notifications, automatic SMS, Chapa payouts to tutors.
 
 ## Security model
 
@@ -57,7 +64,7 @@ subjects / grades / areas, FAQs, testimonials, review moderation, messages & com
   confirm or dispute (never change hours), and invoiced lessons are locked.
 - Audit log of changes to profiles, tutors, requests, payments, payment methods, settings, placements, invoices and payouts.
 
-Run the database security tests (105 checks, embedded Postgres, no setup needed):
+Run the database security tests (135 checks, embedded Postgres, no setup needed):
 
 ```bash
 npm run test:db
@@ -74,6 +81,13 @@ npm run test:db
    - `supabase/migrations/20261218000001_init.sql`: tables, RLS, triggers, views, storage buckets
    - `supabase/migrations/20261218000002_reference_data.sql`: grades, subjects, Addis Ababa sub-cities, default settings, FAQs
    - `supabase/migrations/20261218000003_billing.sql`: placements, lessons, invoices, payouts, billing functions and views
+   - `supabase/migrations/20261218000004_engagement.sql`: progress reports, reviews, referrals, online checkouts
+   - `supabase/migrations/20261218000005_api_grants.sql`: table privileges for the API roles. New Supabase projects no longer grant these automatically; RLS still decides which rows each role sees.
+
+   With the CLI, use the **Session pooler** connection string from *Project Settings → Database → Connect*. The direct `db.<ref>.supabase.co` host is IPv6-only:
+   `npx supabase db push --db-url "postgresql://postgres.<ref>:<url-encoded-password>@aws-1-<region>.pooler.supabase.com:5432/postgres"`
+
+   Then in **Authentication → Sign In / Providers**, turn **off** "Allow new users to sign up". Accounts are created by the server only.
 
 ### 2. Environment
 ```bash
@@ -106,6 +120,9 @@ Never publish invented tutors, testimonials or reviews as real.
    Mark `SUPABASE_SERVICE_ROLE_KEY` as **Sensitive**.
 3. Deploy. Then add your custom domain in Vercel.
 4. In Supabase → Authentication → URL Configuration, set the Site URL to your domain.
+5. Optional online payments: add `CHAPA_SECRET_KEY` (and `CHAPA_WEBHOOK_SECRET`). In the Chapa dashboard, set the webhook URL to
+   `https://<your-domain>/api/payments/chapa` with the same secret hash. Then add a payment method of type **Online** under *Admin → Payment methods*.
+   Test with a `CHASECK_TEST-…` key first.
 
 ## Day-to-day workflow
 1. A parent sends a request (web, phone or WhatsApp → *Admin → Requests → Phone / walk-in request*).

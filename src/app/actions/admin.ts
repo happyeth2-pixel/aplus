@@ -445,7 +445,14 @@ export async function saveSettings(_: ActionState, form: FormData): Promise<Acti
       value = { trial: str(form, 'trial'), replacement: str(form, 'replacement'), cancellation: str(form, 'cancellation'), refund: str(form, 'refund'), safety: str(form, 'safety') }
       break
     case 'home':
-      value = { hero_title: str(form, 'hero_title'), hero_subtitle: str(form, 'hero_subtitle'), announcement: str(form, 'announcement') }
+      value = {
+        hero_title: str(form, 'hero_title'),
+        hero_subtitle: str(form, 'hero_subtitle'),
+        announcement: str(form, 'announcement'),
+        hero_title_am: str(form, 'hero_title_am'),
+        hero_subtitle_am: str(form, 'hero_subtitle_am'),
+        announcement_am: str(form, 'announcement_am'),
+      }
       break
     default:
       return fail('Unknown settings section.')

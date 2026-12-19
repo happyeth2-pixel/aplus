@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { Catalog } from '@/lib/catalog'
+import { DICTIONARIES, type Dict } from '@/lib/i18n/dictionaries'
 
 export function SectionHeading({
   eyebrow,
@@ -43,33 +44,33 @@ export function PageHero({ eyebrow, title, description, children }: { eyebrow?: 
 }
 
 /** GET form → /tutors. Works without JavaScript. */
-export function QuickSearch({ catalog, className }: { catalog: Catalog; className?: string }) {
+export function QuickSearch({ catalog, className, t = DICTIONARIES.en.search }: { catalog: Catalog; className?: string; t?: Dict['search'] }) {
   const select = 'w-full appearance-none bg-transparent py-1 text-[15px] font-medium text-ink focus:outline-none'
   return (
     <form action="/tutors" method="get" role="search" className={cn('card grid gap-2 p-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:rounded-full', className)}>
       <label className="rounded-full px-5 py-2 transition hover:bg-sand/60">
-        <span className="block text-xs font-semibold tracking-wide text-muted uppercase">Subject</span>
+        <span className="block text-xs font-semibold tracking-wide text-muted uppercase">{t.subject}</span>
         <select name="subject" className={select} defaultValue="">
-          <option value="">Any subject</option>
+          <option value="">{t.anySubject}</option>
           {catalog.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
       </label>
       <label className="rounded-full px-5 py-2 transition hover:bg-sand/60 sm:border-l sm:border-ink/10">
-        <span className="block text-xs font-semibold tracking-wide text-muted uppercase">Grade</span>
+        <span className="block text-xs font-semibold tracking-wide text-muted uppercase">{t.grade}</span>
         <select name="grade" className={select} defaultValue="">
-          <option value="">Any grade</option>
+          <option value="">{t.anyGrade}</option>
           {catalog.grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
       </label>
       <label className="rounded-full px-5 py-2 transition hover:bg-sand/60 sm:border-l sm:border-ink/10">
-        <span className="block text-xs font-semibold tracking-wide text-muted uppercase">Area</span>
+        <span className="block text-xs font-semibold tracking-wide text-muted uppercase">{t.area}</span>
         <select name="location" className={select} defaultValue="">
-          <option value="">Anywhere in Addis</option>
+          <option value="">{t.anywhere}</option>
           {catalog.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
         </select>
       </label>
       <button type="submit" className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-brand-600 px-7 font-semibold text-white transition hover:bg-brand-700">
-        <Search className="size-5" aria-hidden /> Search
+        <Search className="size-5" aria-hidden /> {t.search}
       </button>
     </form>
   )

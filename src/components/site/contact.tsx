@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 import { formatPhone, telLink, whatsappLink } from '@/lib/phone'
 import { buttonClass, type ButtonSize } from '@/components/ui/button'
 import type { SiteSettings } from '@/lib/settings'
+import { DICTIONARIES, fmt, type Dict } from '@/lib/i18n/dictionaries'
 
 export function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -18,7 +19,9 @@ export function ContactButtons({
   size = 'md',
   className,
   light = false,
+  t = DICTIONARIES.en.common,
 }: {
+  t?: Dict['common']
   site: SiteSettings
   message?: string
   size?: ButtonSize
@@ -26,18 +29,18 @@ export function ContactButtons({
   light?: boolean
 }) {
   const tel = telLink(site.phone)
-  const wa = whatsappLink(site.whatsapp || site.phone, message ?? `Hello ${site.name}, I would like to find a home tutor.`)
+  const wa = whatsappLink(site.whatsapp || site.phone, message ?? fmt(t.whatsappGreeting, { site: site.name }))
   if (!tel && !wa) return null
   return (
     <div className={cn('flex flex-wrap gap-3', className)}>
       {tel && (
         <a href={tel} className={buttonClass(light ? 'gold' : 'primary', size)}>
-          <Phone className="size-4" /> Call {formatPhone(site.phone)}
+          <Phone className="size-4" /> {fmt(t.callNumber, { phone: formatPhone(site.phone) })}
         </a>
       )}
       {wa && (
         <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass('whatsapp', size)}>
-          <WhatsAppIcon className="size-4" /> WhatsApp us
+          <WhatsAppIcon className="size-4" /> {t.whatsappUs}
         </a>
       )}
     </div>
@@ -45,9 +48,9 @@ export function ContactButtons({
 }
 
 /** Floating call + WhatsApp buttons for mobile visitors. */
-export function FloatingContact({ site }: { site: SiteSettings }) {
+export function FloatingContact({ site, t = DICTIONARIES.en.common }: { site: SiteSettings; t?: Dict['common'] }) {
   const tel = telLink(site.phone)
-  const wa = whatsappLink(site.whatsapp || site.phone, `Hello ${site.name}, I would like to find a home tutor.`)
+  const wa = whatsappLink(site.whatsapp || site.phone, fmt(t.whatsappGreeting, { site: site.name }))
   if (!tel && !wa) return null
   return (
     <div className="no-print fixed right-4 bottom-4 z-30 flex flex-col gap-3">
@@ -56,7 +59,7 @@ export function FloatingContact({ site }: { site: SiteSettings }) {
           href={wa}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with us on WhatsApp"
+          aria-label={t.chatWhatsapp}
           className="grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lift transition hover:scale-105"
         >
           <WhatsAppIcon className="size-7" />
@@ -65,7 +68,7 @@ export function FloatingContact({ site }: { site: SiteSettings }) {
       {tel && (
         <a
           href={tel}
-          aria-label="Call us"
+          aria-label={t.callUs}
           className="grid size-14 place-items-center rounded-full bg-brand-700 text-white shadow-lift transition hover:scale-105 sm:hidden"
         >
           <Phone className="size-6" />

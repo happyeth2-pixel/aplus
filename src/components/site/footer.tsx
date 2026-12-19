@@ -4,39 +4,16 @@ import type { SiteSettings } from '@/lib/settings'
 import { formatPhone, telLink, whatsappLink } from '@/lib/phone'
 import { Logo } from './logo'
 import { WhatsAppIcon } from './contact'
+import { DICTIONARIES, type Dict } from '@/lib/i18n/dictionaries'
 
-const COLUMNS = [
-  {
-    title: 'For parents',
-    links: [
-      ['/tutors', 'Browse tutors'],
-      ['/request', 'Request a tutor'],
-      ['/how-it-works', 'How it works'],
-      ['/pricing', 'Pricing'],
-      ['/register', 'Create an account'],
-    ],
-  },
-  {
-    title: 'For tutors',
-    links: [
-      ['/become-a-tutor', 'Become a tutor'],
-      ['/register/tutor', 'Apply now'],
-      ['/login', 'Tutor login'],
-    ],
-  },
-  {
-    title: 'Agency',
-    links: [
-      ['/about', 'About us'],
-      ['/safety', 'Trust & safety'],
-      ['/subjects', 'Subjects & grades'],
-      ['/faq', 'FAQs'],
-      ['/contact', 'Contact us'],
-    ],
-  },
-] as const
+type F = Dict['footer']
+const columns = (t: F) => [
+  { title: t.forParents, links: [['/tutors', t.browse], ['/request', t.request], ['/how-it-works', t.how], ['/pricing', t.pricing], ['/register', t.createAccount]] },
+  { title: t.forTutors, links: [['/become-a-tutor', t.becomeTutor], ['/register/tutor', t.apply], ['/login', t.tutorLogin]] },
+  { title: t.agency, links: [['/about', t.about], ['/safety', t.safety], ['/subjects', t.subjects], ['/faq', t.faq], ['/contact', t.contact]] },
+]
 
-export function Footer({ site }: { site: SiteSettings }) {
+export function Footer({ site, t = DICTIONARIES.en.footer }: { site: SiteSettings; t?: F }) {
   const tel = telLink(site.phone)
   const wa = whatsappLink(site.whatsapp || site.phone)
   const year = new Date().getFullYear()
@@ -47,7 +24,7 @@ export function Footer({ site }: { site: SiteSettings }) {
         <div className="lg:col-span-4">
           <Logo name={site.name} light />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-brand-100/75">
-            {site.tagline}. Every tutor is interviewed and verified by our office before families can request them.
+            {t === DICTIONARIES.en.footer ? `${site.tagline}. ` : ''}{t.blurb}
           </p>
           <ul className="mt-6 space-y-3 text-sm">
             {tel && (
@@ -70,7 +47,7 @@ export function Footer({ site }: { site: SiteSettings }) {
           </ul>
         </div>
         <div className="grid gap-10 sm:grid-cols-3 lg:col-span-8">
-          {COLUMNS.map((col) => (
+          {columns(t).map((col) => (
             <div key={col.title}>
               <h2 className="font-sans text-sm font-semibold tracking-wider text-white uppercase">{col.title}</h2>
               <ul className="mt-4 space-y-2.5 text-sm">
@@ -86,11 +63,11 @@ export function Footer({ site }: { site: SiteSettings }) {
       </div>
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-brand-100/60 sm:flex-row sm:justify-between">
-          <p>© {year} {site.name}. All rights reserved.</p>
+          <p>© {year} {site.name}. {t.rights}</p>
           <p>
-            <Link href="/safety#policies" className="hover:text-white">Refund &amp; cancellation policy</Link>
+            <Link href="/safety#policies" className="hover:text-white">{t.refund}</Link>
             <span className="mx-2">·</span>
-            <Link href="/contact?kind=complaint" className="hover:text-white">Report a concern</Link>
+            <Link href="/contact?kind=complaint" className="hover:text-white">{t.report}</Link>
           </p>
         </div>
       </div>

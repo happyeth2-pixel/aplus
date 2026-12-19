@@ -7,15 +7,17 @@ import { LayoutDashboard, Menu, Phone, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { buttonClass } from '@/components/ui/button'
 import { Logo } from './logo'
+import { LanguageSwitch } from './language-switch'
+import type { Dict, Locale } from '@/lib/i18n/dictionaries'
 
 const NAV = [
-  { href: '/tutors', label: 'Find tutors' },
-  { href: '/how-it-works', label: 'How it works' },
-  { href: '/subjects', label: 'Subjects' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/safety', label: 'Trust & safety' },
-  { href: '/become-a-tutor', label: 'Become a tutor' },
-]
+  { href: '/tutors', key: 'tutors' },
+  { href: '/how-it-works', key: 'how' },
+  { href: '/subjects', key: 'subjects' },
+  { href: '/pricing', key: 'pricing' },
+  { href: '/safety', key: 'safety' },
+  { href: '/become-a-tutor', key: 'becomeTutor' },
+] as const
 
 export function Header({
   siteName,
@@ -23,12 +25,16 @@ export function Header({
   phoneLabel,
   dashboardHref,
   announcement,
+  locale,
+  t,
 }: {
   siteName: string
   phoneHref: string | null
   phoneLabel: string
   dashboardHref: string | null
   announcement?: string
+  locale: Locale
+  t: Pick<Dict, 'common' | 'nav'>
 }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
@@ -70,12 +76,13 @@ export function Header({
                     active ? 'bg-brand-50 text-brand-700' : 'text-ink/75 hover:bg-ink/5 hover:text-ink',
                   )}
                 >
-                  {item.label}
+                  {t.nav[item.key]}
                 </Link>
               )
             })}
           </nav>
           <div className="hidden items-center gap-2 lg:flex">
+            <LanguageSwitch locale={locale} label={t.common.switchTo} />
             {phoneHref && (
               <a href={phoneHref} className="mr-1 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
                 <Phone className="size-4" /> {phoneLabel}
@@ -83,22 +90,25 @@ export function Header({
             )}
             {dashboardHref ? (
               <Link href={dashboardHref} className={buttonClass('secondary', 'sm')}>
-                <LayoutDashboard className="size-4" /> Dashboard
+                <LayoutDashboard className="size-4" /> {t.common.dashboard}
               </Link>
             ) : (
-              <Link href="/login" className={buttonClass('ghost', 'sm')}>Log in</Link>
+              <Link href="/login" className={buttonClass('ghost', 'sm')}>{t.common.login}</Link>
             )}
-            <Link href="/request" className={buttonClass('primary', 'sm')}>Request a tutor</Link>
+            <Link href="/request" className={buttonClass('primary', 'sm')}>{t.common.requestTutor}</Link>
           </div>
+          <div className="flex items-center lg:hidden">
+          <LanguageSwitch locale={locale} label={t.common.switchTo} className="px-2.5" />
           <button
             type="button"
             className="grid size-11 place-items-center rounded-full hover:bg-ink/5 lg:hidden"
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label={open ? t.common.closeMenu : t.common.openMenu}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
           >
             {open ? <X className="size-6" /> : <Menu className="size-6" />}
           </button>
+          </div>
         </div>
       </header>
 
@@ -118,18 +128,18 @@ export function Header({
               style={{ animationDelay: `${i * 40}ms` }}
               className={cn('rounded-2xl px-4 py-3.5 font-display text-2xl', open && 'animate-fade-up')}
             >
-              {item.label}
+              {t.nav[item.key]}
             </Link>
           ))}
           <div className="mt-6 grid gap-3 border-t border-ink/10 pt-6">
-            <Link href="/request" onClick={() => setOpen(false)} className={buttonClass('primary', 'lg')}>Request a tutor</Link>
+            <Link href="/request" onClick={() => setOpen(false)} className={buttonClass('primary', 'lg')}>{t.common.requestTutor}</Link>
             {dashboardHref ? (
-              <Link href={dashboardHref} onClick={() => setOpen(false)} className={buttonClass('secondary', 'lg')}>My dashboard</Link>
+              <Link href={dashboardHref} onClick={() => setOpen(false)} className={buttonClass('secondary', 'lg')}>{t.common.myDashboard}</Link>
             ) : (
-              <Link href="/login" onClick={() => setOpen(false)} className={buttonClass('secondary', 'lg')}>Log in</Link>
+              <Link href="/login" onClick={() => setOpen(false)} className={buttonClass('secondary', 'lg')}>{t.common.login}</Link>
             )}
             {phoneHref && (
-              <a href={phoneHref} className={buttonClass('ghost', 'lg')}><Phone className="size-5" /> Call {phoneLabel}</a>
+              <a href={phoneHref} className={buttonClass('ghost', 'lg')}><Phone className="size-5" /> {t.common.callNumber.replace('{phone}', phoneLabel)}</a>
             )}
           </div>
         </nav>

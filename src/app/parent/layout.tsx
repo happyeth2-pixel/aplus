@@ -3,26 +3,28 @@ import { CalendarCheck, CreditCard, Gift, Heart, Home, ListChecks, Plus, Receipt
 import { requireRole } from '@/lib/auth'
 import { getSettings } from '@/lib/settings'
 import { DashboardShell } from '@/components/dashboard/shell'
+import { getDict } from '@/lib/i18n/server'
 
 export const metadata: Metadata = { title: 'Parent dashboard', robots: { index: false } }
 
 export default async function ParentLayout({ children }: { children: React.ReactNode }) {
-  const [profile, { site }] = await Promise.all([requireRole(['parent']), getSettings()])
+  const [profile, { site }, { t: dict }] = await Promise.all([requireRole(['parent']), getSettings(), getDict()])
+  const n = dict.parentNav
   return (
     <DashboardShell
       profile={profile}
       siteName={site.name}
       nav={[
-        { href: '/parent', label: 'Overview', icon: <Home />, exact: true },
-        { href: '/parent/requests', label: 'My requests', icon: <ListChecks /> },
-        { href: '/parent/placements', label: 'Tutors & lessons', icon: <CalendarCheck /> },
-        { href: '/parent/invoices', label: 'Invoices', icon: <ReceiptText /> },
-        { href: '/request', label: 'New request', icon: <Plus /> },
-        { href: '/parent/children', label: 'Children', icon: <Users /> },
-        { href: '/parent/favorites', label: 'Saved tutors', icon: <Heart /> },
-        { href: '/parent/payments', label: 'Payments', icon: <CreditCard /> },
-        { href: '/parent/referrals', label: 'Refer a family', icon: <Gift /> },
-        { href: '/parent/profile', label: 'My profile', icon: <User /> },
+        { href: '/parent', label: n.overview, icon: <Home />, exact: true },
+        { href: '/parent/requests', label: n.requests, icon: <ListChecks /> },
+        { href: '/parent/placements', label: n.lessons, icon: <CalendarCheck /> },
+        { href: '/parent/invoices', label: n.invoices, icon: <ReceiptText /> },
+        { href: '/request', label: n.newRequest, icon: <Plus /> },
+        { href: '/parent/children', label: n.children, icon: <Users /> },
+        { href: '/parent/favorites', label: n.saved, icon: <Heart /> },
+        { href: '/parent/payments', label: n.payments, icon: <CreditCard /> },
+        { href: '/parent/referrals', label: n.refer, icon: <Gift /> },
+        { href: '/parent/profile', label: n.profile, icon: <User /> },
       ]}
     >
       {children}

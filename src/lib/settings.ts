@@ -38,7 +38,14 @@ export interface BusinessSettings {
 export interface PricingTier { name: string; from: number; unit: string; description: string }
 export interface PricingSettings { currency: string; intro: string; tiers: PricingTier[]; show_tutor_rates: boolean }
 export interface PolicySettings { trial: string; replacement: string; cancellation: string; refund: string; safety: string }
-export interface HomeSettings { hero_title: string; hero_subtitle: string; announcement: string }
+export interface HomeSettings {
+  hero_title: string
+  hero_subtitle: string
+  announcement: string
+  hero_title_am: string
+  hero_subtitle_am: string
+  announcement_am: string
+}
 
 export interface PublicSettings {
   site: SiteSettings
@@ -99,6 +106,9 @@ export const DEFAULT_SETTINGS: PublicSettings & { business: BusinessSettings } =
     hero_title: 'The right home tutor for your child — verified, matched and supported.',
     hero_subtitle: 'We interview and verify every tutor, match them to your child’s grade and needs, and stay with you after lessons begin.',
     announcement: '',
+    hero_title_am: 'ለልጅዎ ትክክለኛውን የቤት አስጠኚ — የተረጋገጠ፣ የተመረጠና ክትትል የሚደረግለት።',
+    hero_subtitle_am: 'እያንዳንዱን አስጠኚ ቃለ መጠይቅ አድርገን እናረጋግጣለን፣ ከልጅዎ ክፍልና ፍላጎት ጋር እናገናኛለን፣ ትምህርቱ ከተጀመረ በኋላም ከጎንዎ እንሆናለን።',
+    announcement_am: '',
   },
 }
 
