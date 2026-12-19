@@ -15,7 +15,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  images: supabaseHost ? { remotePatterns: [{ protocol: 'https', hostname: supabaseHost }] } : undefined,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    qualities: [50, 60, 75],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+    remotePatterns: supabaseHost ? [{ protocol: 'https', hostname: supabaseHost }] : [],
+  },
   poweredByHeader: false,
   async headers() {
     return [

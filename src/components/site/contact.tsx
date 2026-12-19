@@ -53,7 +53,7 @@ export function FloatingContact({ site, t = DICTIONARIES.en.common }: { site: Si
   const wa = whatsappLink(site.whatsapp || site.phone, fmt(t.whatsappGreeting, { site: site.name }))
   if (!tel && !wa) return null
   return (
-    <div className="no-print fixed right-4 bottom-4 z-30 flex flex-col gap-3">
+    <div className="no-print fixed right-5 bottom-5 z-30 hidden flex-col gap-3 sm:flex">
       {wa && (
         <a
           href={wa}

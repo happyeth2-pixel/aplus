@@ -3,7 +3,7 @@ import { Footer } from '@/components/site/footer'
 import { FloatingContact } from '@/components/site/contact'
 import { getSettings } from '@/lib/settings'
 import { getCurrentProfile, homeForRole } from '@/lib/auth'
-import { formatPhone, telLink } from '@/lib/phone'
+import { formatPhone, telLink, whatsappLink } from '@/lib/phone'
 import { getDict } from '@/lib/i18n/server'
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -17,12 +17,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         siteName={site.name}
         phoneHref={telLink(site.phone)}
         phoneLabel={formatPhone(site.phone)}
+        whatsappHref={whatsappLink(site.whatsapp || site.phone)}
         dashboardHref={profile ? homeForRole(profile.role) : null}
-        announcement={locale === 'am' ? home.announcement_am || home.announcement : home.announcement}
+        announcement={(locale === 'am' ? home.announcement_am : locale === 'om' ? home.announcement_om : '') || home.announcement}
         locale={locale}
-        t={{ common: t.common, nav: t.nav }}
+        t={{ common: t.common, nav: t.nav, fx: t.fx }}
       />
-      <main id="main">{children}</main>
+      <main id="main" className="pb-24 has-[[data-flush-footer]]:pb-0">{children}</main>
       <Footer site={site} t={t.footer} />
       <FloatingContact site={site} t={t.common} />
     </>

@@ -45,6 +45,9 @@ export interface HomeSettings {
   hero_title_am: string
   hero_subtitle_am: string
   announcement_am: string
+  hero_title_om: string
+  hero_subtitle_om: string
+  announcement_om: string
 }
 
 export interface PublicSettings {
@@ -109,6 +112,9 @@ export const DEFAULT_SETTINGS: PublicSettings & { business: BusinessSettings } =
     hero_title_am: 'ለልጅዎ ትክክለኛውን የቤት አስጠኚ — የተረጋገጠ፣ የተመረጠና ክትትል የሚደረግለት።',
     hero_subtitle_am: 'እያንዳንዱን አስጠኚ ቃለ መጠይቅ አድርገን እናረጋግጣለን፣ ከልጅዎ ክፍልና ፍላጎት ጋር እናገናኛለን፣ ትምህርቱ ከተጀመረ በኋላም ከጎንዎ እንሆናለን።',
     announcement_am: '',
+    hero_title_om: 'Barsiisaa manaa sirrii mucaa keetiif — mirkanaa’e, filatamee fi hordofame.',
+    hero_subtitle_om: 'Barsiisaa hunda af-gaaffiidhaan qoranne mirkaneessina, kutaa fi fedhii mucaa keetiin walsimsiifna, erga barumsi jalqabee booda illee si bira jirra.',
+    announcement_om: '',
   },
 }
 

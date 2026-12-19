@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="grid min-h-dvh place-items-center px-6">
       <div className="text-center">
-        <LogoMark className="mx-auto size-12" />
+        <LogoMark className="mx-auto h-14" />
         <p className="mt-8 font-display text-7xl font-semibold text-brand-200">404</p>
         <h1 className="mt-2 text-3xl font-semibold">Page not found</h1>
         <p className="mt-3 text-muted">The page you are looking for does not exist or is no longer available.</p>

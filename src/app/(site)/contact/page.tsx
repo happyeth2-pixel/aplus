@@ -1,3 +1,4 @@
+import { PHOTOS } from '@/lib/images'
 import type { Metadata } from 'next'
 import { Clock, MapPin, Phone } from 'lucide-react'
 import { getSettings } from '@/lib/settings'
@@ -13,7 +14,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const [{ site }, profile, sp] = await Promise.all([getSettings(), getCurrentProfile(), searchParams])
   return (
     <>
-      <PageHero eyebrow="Contact" title="We are here to help" description="Phone and WhatsApp are the fastest way to reach us. You can also send a message and we will call you back.">
+      <PageHero photo={PHOTOS.addisDay} eyebrow="Contact" title="We are here to help" description="Phone and WhatsApp are the fastest way to reach us. You can also send a message and we will call you back.">
         <ContactButtons site={site} size="lg" />
       </PageHero>
       <section className="container-page grid gap-10 py-16 lg:grid-cols-[1fr_380px]">

@@ -124,18 +124,28 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
   )
 }
 
+const STAT_TONES = {
+  green: ['#10b5a0', '#5fe0c9'],
+  amber: ['#f26b3a', '#ffb620'],
+  blue: ['#2f6eaa', '#2f9bff'],
+  red: ['#f43f7f', '#ff8fb3'],
+} as const
+
 export function StatCard({ label, value, icon: Icon, href, tone = 'green' }: { label: string; value: ReactNode; icon: LucideIcon; href?: string; tone?: 'green' | 'amber' | 'blue' | 'red' }) {
-  const toneCls = { green: 'bg-brand-50 text-brand-600', amber: 'bg-gold-50 text-gold-600', blue: 'bg-sky-50 text-sky-600', red: 'bg-red-50 text-red-600' }[tone]
+  const [from, to] = STAT_TONES[tone]
   const inner = (
-    <div className="card flex items-center gap-4 p-5 transition hover:shadow-lift">
-      <div className={cn('grid size-12 place-items-center rounded-xl', toneCls)}><Icon className="size-6" aria-hidden /></div>
-      <div>
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
-        <p className="text-sm text-muted">{label}</p>
+    <div className="group relative flex items-center gap-4 overflow-hidden rounded-3xl bg-white p-5 ring-1 ring-ink/8 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+      <span className="absolute -top-8 -right-8 size-24 rounded-full opacity-15 transition-transform duration-500 group-hover:scale-150" style={{ background: to }} aria-hidden />
+      <div className="relative grid size-12 shrink-0 place-items-center rounded-2xl text-white shadow-md" style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}>
+        <Icon className="size-6" aria-hidden />
+      </div>
+      <div className="relative min-w-0">
+        <p className="font-display text-2xl font-bold tabular-nums">{value}</p>
+        <p className="truncate text-sm text-muted">{label}</p>
       </div>
     </div>
   )
-  return href ? <Link href={href} className="block rounded-2xl">{inner}</Link> : inner
+  return href ? <Link href={href} className="block rounded-3xl">{inner}</Link> : inner
 }
 
 export function DefinitionList({ items }: { items: [string, ReactNode][] }) {

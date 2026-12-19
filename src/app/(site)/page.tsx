@@ -1,263 +1,152 @@
 import Link from 'next/link'
-import {
-  ArrowRight,
-  BadgeCheck,
-  CalendarCheck,
-  CheckCircle2,
-  FileCheck2,
-  GraduationCap,
-  HeartHandshake,
-  IdCard,
-  PhoneCall,
-  RefreshCcw,
-  ShieldCheck,
-  Star,
-  UserCheck,
-  Users,
-} from 'lucide-react'
+import { getImageProps } from 'next/image'
+import { ArrowDown, ArrowRight, BadgeCheck, GraduationCap } from 'lucide-react'
 import { DEFAULT_SETTINGS, getSettings } from '@/lib/settings'
 import { getDict, localizeCatalog, localizeTutor } from '@/lib/i18n/server'
 import { getCatalog } from '@/lib/catalog'
 import { getFeaturedTutors } from '@/lib/tutors'
-import { createPublicClient } from '@/lib/supabase/public'
+import { PHOTOS, type Photo } from '@/lib/images'
 import { ButtonLink } from '@/components/ui/button'
 import { ContactButtons } from '@/components/site/contact'
-import { QuickSearch, SectionHeading, Steps } from '@/components/site/sections'
-import { TutorCard } from '@/components/site/tutor-card'
+import { PhotoCredit } from '@/components/site/photo-credit'
+import { TutorPicker } from '@/components/site/tutor-picker'
+import { LiquidPhoto } from '@/components/fx/liquid-photo'
+import { Scatter } from '@/components/fx/scatter'
+import { Rift } from '@/components/fx/rift'
+import { ParticleSteps } from '@/components/fx/particle-steps'
+import { BookShelf } from '@/components/fx/book-shelf'
+import { TileCollage } from '@/components/fx/tile-collage'
+import { WarpedGrid } from '@/components/fx/warped-grid'
 
-async function getTestimonials() {
-  const supabase = createPublicClient()
-  if (!supabase) return []
-  const { data } = await supabase.from('testimonials').select('*').eq('is_published', true).order('sort_order').limit(6)
-  return (data ?? []) as { id: number; author_name: string; author_role: string | null; body: string; rating: number | null }[]
+const CREAM = '#fffdf8'
+const ORANGE = '#f26b3a'
+
+const GROUP_LABEL: Record<string, string> = {
+  core: 'Core', language: 'Languages', science: 'Sciences', social: 'Social sciences', tech: 'Technology', early: 'Early learning', exam: 'Exam preparation', general: 'Other',
 }
 
-const TRUST_ICONS = [IdCard, FileCheck2, UserCheck, RefreshCcw]
-const WHY_ICONS = [PhoneCall, CalendarCheck, HeartHandshake]
+function optimized(photo: Photo) {
+  const w = 720
+  return getImageProps({ src: photo.src, alt: '', width: w, height: Math.round((w * photo.src.height) / photo.src.width), quality: 60 }).props.src
+}
 
 export default async function HomePage() {
-  const [{ site, home, pricing, registration }, rawCatalog, rawTutors, testimonials, { locale, t }] = await Promise.all([
-    getSettings(),
-    getCatalog(),
-    getFeaturedTutors(6),
-    getTestimonials(),
-    getDict(),
-  ])
-  const h = t.home
+  const [{ site, home, pricing }, rawCatalog, rawTutors, { locale, t }] = await Promise.all([getSettings(), getCatalog(), getFeaturedTutors(24), getDict()])
+  const { fx, home: h } = t
   const catalog = localizeCatalog(rawCatalog, locale)
   const tutors = rawTutors.map((tu) => localizeTutor(tu, catalog, locale))
-  const am = locale === 'am'
-  const heroTitle = am ? home.hero_title_am || DEFAULT_SETTINGS.home.hero_title_am : home.hero_title
-  const heroSubtitle = am ? home.hero_subtitle_am || DEFAULT_SETTINGS.home.hero_subtitle_am : home.hero_subtitle
-  const examSubjects = catalog.subjects.filter((s) => s.category === 'exam')
-  const subjectGroups = catalog.subjects.filter((s) => s.category !== 'exam').slice(0, 12)
+  const D = DEFAULT_SETTINGS.home
+  const heroTitle = locale === 'am' ? home.hero_title_am || D.hero_title_am : locale === 'om' ? home.hero_title_om || D.hero_title_om : home.hero_title
+  const shelf = catalog.subjects.slice(0, 16).map((s) => ({ id: s.id, name: s.name, group: GROUP_LABEL[s.category] ?? s.category }))
+  const exam = catalog.subjects.find((s) => s.category === 'exam')
+  const collage = [PHOTOS.boyPaper, PHOTOS.teacherClass, PHOTOS.kidsBench, PHOTOS.childrenRoom, PHOTOS.teacherChildren].map(optimized)
+  const marquee = catalog.subjects.map((s) => s.name)
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_65%)]" aria-hidden />
-        <div className="absolute -top-40 -right-40 size-[36rem] rounded-full bg-brand-200/40 blur-3xl" aria-hidden />
-        <div className="absolute top-60 -left-20 size-80 rounded-full bg-gold-200/50 blur-3xl" aria-hidden />
-        <div className="container-page relative grid items-center gap-14 pt-10 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-16 lg:pb-28">
-          <div className="animate-fade-up">
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-brand-700 backdrop-blur">
-              <ShieldCheck className="size-4" aria-hidden /> {h.badge}
-            </p>
-            <h1 className="mt-6 text-4xl leading-[1.05] font-semibold sm:text-5xl lg:text-6xl">
+      {/* ───────── Hero: full photo (dot-matrix reveal → liquid on hover) + scattering daisies ───────── */}
+      <section className="relative isolate flex min-h-[86svh] items-end overflow-hidden lg:items-center">
+        <LiquidPhoto src={PHOTOS.teacherChildren.src} alt={PHOTOS.teacherChildren.alt} priority sizes="100vw" className="!absolute inset-0 -z-20 size-full" imgClassName="object-[28%_35%] lg:object-[70%_40%]" />
+        {/* bright wash so text stays readable without dimming the photo */}
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-white via-white/75 to-white/0 lg:bg-gradient-to-r lg:from-white lg:via-white/80 lg:to-white/0" aria-hidden />
+        <Scatter layer="back" count={18} className="max-sm:opacity-60" />
+        <div className="container-page relative z-10 pb-10 lg:py-24">
+          <div className="max-w-2xl">
+            <ul className="flex flex-wrap gap-2">
+              {fx.chips.map((c, i) => (
+                <li key={c} className="inline-flex animate-fade-up items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-ink shadow-sm ring-1 ring-ink/5 backdrop-blur" style={{ animationDelay: `${i * 80}ms` }}>
+                  <BadgeCheck className="size-4" style={{ color: ['#10b5a0', '#f26b3a', '#8b5cf6'][i] }} aria-hidden /> {c}
+                </li>
+              ))}
+            </ul>
+            <h1 className="mt-5 animate-fade-up text-[2.5rem] leading-[1.02] font-bold tracking-[-0.035em] text-brand-800 [animation-delay:120ms] sm:text-6xl lg:text-7xl">
               {heroTitle}
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{heroSubtitle}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/request" size="lg">
-                {t.common.requestTutor} <ArrowRight className="size-5" />
-              </ButtonLink>
-              <ButtonLink href="/tutors" size="lg" variant="secondary">
-                {t.common.browseTutors}
-              </ButtonLink>
-            </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> {h.noAccount}</li>
-              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> {am ? 'በቅርቡ መልሰን እንደውልልዎታለን' : site.callback_promise}</li>
-              <li className="flex items-center gap-1.5"><CheckCircle2 className="size-4 text-brand-600" /> {h.kg12}</li>
-            </ul>
-          </div>
-
-          {/* Illustration of the process (not fake people or numbers) */}
-          <div className="relative mx-auto w-full max-w-md animate-fade-up [animation-delay:150ms] lg:max-w-none">
-            <div className="card relative z-10 p-6">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">{h.verification}</p>
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
-                  <BadgeCheck className="size-3.5" /> {h.everyTutor}
-                </span>
-              </div>
-              <ul className="mt-5 space-y-3.5">
-                {h.checks.map((t, i) => (
-                  <li key={t} className="flex items-center gap-3 animate-fade-up" style={{ animationDelay: `${300 + i * 120}ms` }}>
-                    <span className="grid size-7 place-items-center rounded-full bg-brand-600 text-white"><CheckCircle2 className="size-4" /></span>
-                    <span className="text-[15px]">{t}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="card absolute -bottom-32 -left-8 z-20 hidden w-60 animate-float p-4 sm:block">
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">{h.yourRequest}</p>
-              <ol className="mt-3 space-y-2 text-sm">
-                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-brand-600" /> {h.track[0]}</li>
-                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-brand-600" /> {h.track[1]}</li>
-                <li className="flex items-center gap-2"><span className="size-2 rounded-full bg-gold-400" /> {h.track[2]}</li>
-                <li className="flex items-center gap-2 text-muted"><span className="size-2 rounded-full bg-ink/20" /> {h.track[3]}</li>
-              </ol>
-            </div>
-            <div className="absolute -top-6 -right-4 z-0 hidden size-32 rotate-12 rounded-3xl bg-gold-300 sm:block" aria-hidden />
-          </div>
-        </div>
-        <div className="container-page relative pb-8 sm:mt-16 lg:mt-10">
-          <QuickSearch catalog={catalog} t={t.search} />
-        </div>
-      </section>
-
-      {/* Trust pillars */}
-      <section className="container-page py-16">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {h.trust.map(({ title, text }, i) => {
-            const Icon = TRUST_ICONS[i]
-            return (
-            <div key={title} className="group rounded-2xl border border-ink/8 bg-white/70 p-6 transition hover:border-brand-200 hover:bg-white">
-              <div className="grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white">
-                <Icon className="size-6" aria-hidden />
-              </div>
-              <h3 className="mt-4 font-sans text-base font-semibold">{title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
-            </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="container-page py-16">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHeading eyebrow={h.howEyebrow} title={h.howTitle} description={h.howText} />
-          <ButtonLink href="/how-it-works" variant="secondary">{h.seeProcess} <ArrowRight className="size-4" /></ButtonLink>
-        </div>
-        <div className="mt-10"><Steps steps={h.steps} /></div>
-      </section>
-
-      {/* Tutors */}
-      <section className="py-16">
-        <div className="container-page">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <SectionHeading eyebrow={h.tutorsEyebrow} title={h.tutorsTitle} description={h.tutorsText} />
-            <ButtonLink href="/tutors" variant="secondary">{h.viewAll} <ArrowRight className="size-4" /></ButtonLink>
-          </div>
-          {tutors.length > 0 ? (
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {tutors.map((tu) => <TutorCard key={tu.id} tutor={tu} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={t.card} />)}
-            </div>
-          ) : (
-            <div className="mt-10 card flex flex-col items-center gap-4 p-10 text-center">
-              <Users className="size-10 text-brand-600" aria-hidden />
-              <p className="max-w-lg text-muted">{h.noTutors}</p>
-              <ButtonLink href="/request">{t.common.requestTutor}</ButtonLink>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Subjects & exam prep */}
-      <section className="container-page py-16">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <SectionHeading eyebrow={h.subjectsEyebrow} title={h.subjectsTitle} description={h.subjectsText} />
-            <div className="mt-8 flex flex-wrap gap-2">
-              {subjectGroups.map((s) => (
-                <Link key={s.id} href={`/tutors?subject=${s.id}`} className="rounded-full border border-ink/10 bg-white px-4 py-2 text-sm font-medium transition hover:border-brand-400 hover:text-brand-700">
-                  {s.name}
-                </Link>
-              ))}
-              <Link href="/subjects" className="rounded-full px-4 py-2 text-sm font-semibold text-brand-700 hover:underline">{h.allSubjects}</Link>
-            </div>
-          </div>
-          <div className="relative overflow-hidden rounded-3xl bg-brand-800 p-8 text-white sm:p-10">
-            <div className="absolute -right-10 -bottom-10 size-56 rounded-full bg-brand-600/50 blur-2xl" aria-hidden />
-            <GraduationCap className="size-10 text-gold-300" aria-hidden />
-            <h3 className="mt-5 text-3xl font-semibold">{h.examTitle}</h3>
-            <p className="mt-3 max-w-md text-brand-100/85">{h.examText}</p>
-            <div className="relative mt-6 flex flex-wrap gap-2">
-              {(examSubjects.length ? examSubjects : []).map((s) => (
-                <Link key={s.id} href={`/tutors?subject=${s.id}`} className="rounded-full bg-white/10 px-4 py-2 text-sm font-medium ring-1 ring-white/20 transition hover:bg-white/20">
-                  {s.name}
-                </Link>
-              ))}
+            <div className="mt-8 flex animate-fade-up flex-wrap gap-3 [animation-delay:220ms]">
+              <a href="#choose" className="group inline-flex h-14 items-center gap-2.5 rounded-full bg-gold-500 px-7 text-base font-bold text-white shadow-lg shadow-gold-500/35 transition hover:bg-gold-600 active:scale-[0.98]">
+                {fx.chooseCta} <ArrowDown className="size-5 transition group-hover:translate-y-0.5" />
+              </a>
+              <ButtonLink href="/request" size="lg" variant="secondary" className="h-14">{t.common.requestTutor}</ButtonLink>
             </div>
           </div>
         </div>
+        <Scatter layer="front" count={18} className="max-sm:hidden" />
+        <PhotoCredit photo={PHOTOS.teacherChildren} className="absolute right-3 bottom-3 z-20 hidden sm:block" />
       </section>
 
-      {/* Testimonials (only real, admin-published ones) */}
-      {testimonials.length > 0 && (
-        <section className="container-page py-16">
-          <SectionHeading align="center" eyebrow={h.familiesEyebrow} title={h.parentsSay} />
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <figure key={t.id} className="card flex flex-col p-6">
-                {t.rating && (
-                  <div className="flex gap-0.5" aria-label={`${t.rating} out of 5 stars`}>
-                    {Array.from({ length: t.rating }).map((_, i) => <Star key={i} className="size-4 fill-gold-400 text-gold-400" />)}
-                  </div>
-                )}
-                <blockquote className="mt-4 flex-1 leading-relaxed">“{t.body}”</blockquote>
-                <figcaption className="mt-5 text-sm">
-                  <span className="font-semibold">{t.author_name}</span>
-                  {t.author_role && <span className="text-muted"> · {t.author_role}</span>}
-                </figcaption>
-              </figure>
+      {/* ───────── Choose your tutor ───────── */}
+      <section id="choose" className="container-page scroll-mt-20 py-14 sm:py-20">
+        <h2 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl" data-reveal>{fx.chooseTitle}</h2>
+        <TutorPicker tutors={tutors} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={fx} card={t.card} requestLabel={t.common.requestTutor} />
+      </section>
+
+      {/* ───────── Marquee → rift ───────── */}
+      {marquee.length > 0 && (
+        <div className="overflow-hidden bg-gold-500 py-4 text-white" aria-hidden>
+          <div className="marquee flex w-max gap-8 font-display text-2xl font-bold whitespace-nowrap sm:text-3xl">
+            {[...marquee, ...marquee].map((s, i) => (
+              <span key={i} className="flex items-center gap-8">
+                <span className={i % 2 ? 'text-white' : 'text-stroke'}>{s}</span>
+                <span className="text-sun">✚</span>
+              </span>
             ))}
           </div>
-        </section>
-      )}
-
-      {/* Why us */}
-      <section className="container-page py-16">
-        <div className="grid gap-6 md:grid-cols-3">
-          {h.why.map(({ title, text }, i) => {
-            const Icon = WHY_ICONS[i]
-            return (
-            <div key={title} className="flex gap-4">
-              <Icon className="mt-1 size-6 shrink-0 text-gold-500" aria-hidden />
-              <div>
-                <h3 className="font-sans text-lg font-semibold">{title}</h3>
-                <p className="mt-1.5 text-muted">{text}</p>
-              </div>
-            </div>
-            )
-          })}
         </div>
+      )}
+      <Rift from={ORANGE} to={CREAM} />
+
+      {/* ───────── How it works: particle sculptures, titles only ───────── */}
+      <section className="container-page py-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4" data-reveal>
+          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{fx.howShort}</h2>
+          <Link href="/how-it-works" className="inline-flex items-center gap-1 text-sm font-bold text-gold-600 hover:underline">
+            {h.seeProcess} <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <ParticleSteps steps={h.steps} labels={{ step: fx.step }} compact />
       </section>
 
-      {/* Tutors CTA */}
-      {registration.tutor_applications_open && (
-        <section className="container-page py-8">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-gold-200 bg-gold-50 p-8 sm:p-10 md:flex-row md:items-center">
-            <div>
-              <h2 className="text-2xl font-semibold sm:text-3xl">{h.tutorCtaTitle}</h2>
-              <p className="mt-2 max-w-xl text-muted">{h.tutorCtaText}</p>
-            </div>
-            <ButtonLink href="/become-a-tutor" variant="gold" size="lg">{h.applyToTeach} <ArrowRight className="size-5" /></ButtonLink>
+      {/* ───────── Subjects: book shelf ───────── */}
+      {shelf.length > 0 && (
+        <section className="container-page py-14">
+          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl" data-reveal>{fx.shelfTitle}</h2>
+          <div className="mt-8" data-reveal>
+            <BookShelf books={shelf} labels={{ findTutors: fx.findTutors, request: fx.requestSubject, close: fx.close, hint: fx.shelfHint }} />
           </div>
         </section>
       )}
 
-      {/* Final CTA */}
-      <section className="container-page py-16">
-        <div className="relative overflow-hidden rounded-[2rem] bg-ink px-8 py-14 text-center text-white sm:px-16">
-          <div className="pattern-tibeb absolute inset-x-0 top-0 h-1.5 opacity-90" aria-hidden />
-          <h2 className="mx-auto max-w-2xl text-3xl font-semibold sm:text-4xl">{h.finalTitle}</h2>
-          <p className="mx-auto mt-4 max-w-xl text-white/75">{h.finalText} {site.office_hours}.</p>
+      {/* ───────── Grid collage ───────── */}
+      <section className="container-page py-14">
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div data-reveal="left">
+            <TileCollage images={collage} alt={fx.collageAlt} className="mx-auto max-w-md overflow-hidden rounded-[1.75rem]" />
+            <p className="mx-auto mt-3 max-w-md text-xs text-muted">{fx.photosNote} <Link href="/credits" className="underline">{fx.credits}</Link></p>
+          </div>
+          <div data-reveal="right">
+            <h2 className="text-4xl leading-[1.05] font-bold tracking-tight sm:text-6xl">{fx.collageTitle}</h2>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#choose" className="inline-flex h-13 items-center gap-2 rounded-full bg-brand-700 px-7 font-bold text-white transition hover:bg-brand-800">
+                {fx.chooseCta} <ArrowRight className="size-5" />
+              </a>
+              {exam && (
+                <Link href={`/tutors?subject=${exam.id}`} className="inline-flex h-13 items-center gap-2 rounded-full bg-white px-6 font-bold ring-1 ring-ink/10 hover:ring-gold-400">
+                  <GraduationCap className="size-5 text-gold-500" /> {h.examTitle}
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── Final CTA (bright) ───────── */}
+      <Rift from={CREAM} to={ORANGE} seed={9} className="mt-6" />
+      <section data-flush-footer className="relative isolate overflow-hidden bg-gradient-to-br from-gold-500 via-[#ff8a3d] to-sun py-20 text-center text-white">
+        <WarpedGrid className="-z-10 opacity-50 mix-blend-soft-light" spacing={40} />
+        <div className="container-page" data-reveal="zoom">
+          <h2 className="mx-auto max-w-2xl text-4xl font-bold sm:text-6xl">{h.finalTitle}</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/request" variant="gold" size="lg">{t.common.requestTutor}</ButtonLink>
+            <ButtonLink href="/request" size="lg" className="bg-white text-gold-600 hover:bg-white/90">{t.common.requestTutor}</ButtonLink>
             <ContactButtons site={site} size="lg" light t={t.common} />
           </div>
         </div>

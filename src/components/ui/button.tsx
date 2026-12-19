@@ -3,8 +3,8 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/cn'
 
 const variants = {
-  primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-900/20',
-  gold: 'bg-gold-400 text-ink hover:bg-gold-300 shadow-sm shadow-gold-600/30',
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 shadow-md shadow-brand-900/20',
+  gold: 'bg-gold-500 text-white hover:bg-gold-600 shadow-md shadow-gold-500/30',
   secondary: 'bg-white text-ink border border-ink/15 hover:border-ink/30 hover:bg-sand/40',
   ghost: 'text-ink hover:bg-ink/5',
   danger: 'bg-red-600 text-white hover:bg-red-700',

@@ -34,7 +34,7 @@ export async function DashboardShell({
 
   const header = (
     <Link href="/" className="flex items-center gap-2.5">
-      <LogoMark className="size-8" />
+      <LogoMark light className="h-8" />
       <span className="font-display text-lg font-semibold text-white">{siteName}</span>
     </Link>
   )
@@ -52,9 +52,9 @@ export async function DashboardShell({
   )
 
   return (
-    <div className="min-h-dvh bg-[#f6f4ef]">
+    <div className="min-h-dvh bg-[#faf8f3]">
       <div className="lg:pl-64">
-        <header className="no-print sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink/8 bg-[#f6f4ef] px-4 sm:px-6 lg:px-8">
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink/8 bg-[#faf8f3]/90 backdrop-blur px-4 sm:px-6 lg:px-8">
           {/* Desktop sidebar is fixed-positioned; the mobile menu button renders here. */}
           <SidebarNav items={nav} header={header} footer={footer} />
           <div className="flex-1" />

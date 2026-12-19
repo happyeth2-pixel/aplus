@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces, Noto_Sans_Ethiopic, Plus_Jakarta_Sans } from 'next/font/google'
+import { Bricolage_Grotesque, Noto_Sans_Ethiopic, Plus_Jakarta_Sans } from 'next/font/google'
 import { SITE_URL } from '@/lib/env'
 import { getSettings } from '@/lib/settings'
 import { getLocale } from '@/lib/i18n/server'
+import { Ambient, Preloader } from '@/components/fx/ambient'
 import './globals.css'
 
+const BOOT = `document.documentElement.classList.add('js');try{if(sessionStorage.getItem('aplus-intro'))document.documentElement.classList.add('seen-intro');else sessionStorage.setItem('aplus-intro','1')}catch(e){}`
+
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap', axes: ['opsz', 'SOFT'] })
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' })
 const ethiopic = Noto_Sans_Ethiopic({ subsets: ['ethiopic'], variable: '--font-ethiopic', display: 'swap', weight: ['400', '600'] })
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0e5b47',
+  themeColor: '#1e3952',
   width: 'device-width',
   initialScale: 1,
 }
@@ -29,8 +32,15 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale()
   return (
-    <html lang={locale} className={`${jakarta.variable} ${fraunces.variable} ${ethiopic.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+    <html lang={locale} suppressHydrationWarning className={`${jakarta.variable} ${bricolage.variable} ${ethiopic.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+      </head>
+      <body className="min-h-dvh">
+        <Preloader />
+        <Ambient />
+        {children}
+      </body>
     </html>
   )
 }

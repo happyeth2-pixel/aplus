@@ -19,14 +19,15 @@ export async function getDict(): Promise<{ locale: Locale; t: Dict }> {
 
 /** Use the Amharic names of subjects, grades and areas when available. */
 export function localizeCatalog(catalog: Catalog, locale: Locale): Catalog {
-  if (locale === 'en') return catalog
+  // Only Amharic names are stored in the catalog; Afaan Oromoo uses the English names.
+  if (locale !== 'am') return catalog
   const am = <T extends { name: string; name_am: string | null }>(xs: T[]) => xs.map((x) => ({ ...x, name: x.name_am || x.name }))
   return { subjects: am(catalog.subjects), grades: am(catalog.grades), locations: am(catalog.locations) }
 }
 
 /** Rebuild a tutor's subject / grade / area names from the (localized) catalog. */
 export function localizeTutor(t: PublicTutor, catalog: Catalog, locale: Locale): PublicTutor {
-  if (locale === 'en') return t
+  if (locale !== 'am') return t
   const pick = (ids: number[], items: { id: number; name: string }[], fallback: string[]) => {
     const names = ids.map((id) => items.find((i) => i.id === id)?.name).filter((n): n is string => Boolean(n))
     return names.length === ids.length ? names : fallback

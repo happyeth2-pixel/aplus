@@ -132,6 +132,9 @@ export function HomeForm({ v }: { v: HomeSettings }) {
       <TextField label="Headline (Amharic)" name="hero_title_am" lang="am" defaultValue={v.hero_title_am} />
       <TextArea label="Sub-heading (Amharic)" name="hero_subtitle_am" lang="am" rows={2} defaultValue={v.hero_subtitle_am} />
       <TextField label="Announcement (Amharic, optional)" name="announcement_am" lang="am" defaultValue={v.announcement_am} hint="Leave empty to show the English announcement." />
+      <TextField label="Headline (Afaan Oromoo)" name="hero_title_om" lang="om" defaultValue={v.hero_title_om} />
+      <TextArea label="Sub-heading (Afaan Oromoo)" name="hero_subtitle_om" lang="om" rows={2} defaultValue={v.hero_subtitle_om} />
+      <TextField label="Announcement (Afaan Oromoo, optional)" name="announcement_om" lang="om" defaultValue={v.announcement_om} hint="Leave empty to show the English announcement." />
       <SubmitButton>Save</SubmitButton>
     </ActionForm>
   )

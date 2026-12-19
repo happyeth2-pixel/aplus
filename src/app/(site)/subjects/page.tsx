@@ -1,78 +1,57 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getCatalog } from '@/lib/catalog'
-import { PageHero } from '@/components/site/sections'
+import { getDict, localizeCatalog } from '@/lib/i18n/server'
+import { BookShelf } from '@/components/fx/book-shelf'
 
 export const metadata: Metadata = {
   title: 'Subjects & grades',
   description: 'Home tutoring for KG to Grade 12: mathematics, sciences, languages, social studies and national exam preparation.',
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  core: 'Core subjects',
-  language: 'Languages',
-  science: 'Sciences',
-  social: 'Social sciences',
-  tech: 'Technology',
-  early: 'Early learning',
-  exam: 'Exam preparation',
-  general: 'Other',
+const GROUP_LABEL: Record<string, string> = {
+  core: 'Core', language: 'Languages', science: 'Sciences', social: 'Social sciences', tech: 'Technology', early: 'Early learning', exam: 'Exam preparation', general: 'Other',
 }
-
-const LEVEL_LABELS: Record<string, string> = { kg: 'Kindergarten', primary: 'Primary (1–6)', middle: 'Middle (7–8)', secondary: 'Secondary (9–12)', other: 'Other' }
+const LEVEL_COLORS = ['#f26b3a', '#10b5a0', '#8b5cf6', '#2f9bff', '#e09a00']
 
 export default async function SubjectsPage() {
-  const { subjects, grades } = await getCatalog()
-  const byCategory = Object.entries(
-    subjects.reduce<Record<string, typeof subjects>>((acc, s) => {
-      ;(acc[s.category] ??= []).push(s)
-      return acc
-    }, {}),
-  )
-  const byLevel = Object.entries(
-    grades.reduce<Record<string, typeof grades>>((acc, g) => {
-      ;(acc[g.level] ??= []).push(g)
-      return acc
-    }, {}),
-  )
+  const [raw, { locale, t }] = await Promise.all([getCatalog(), getDict()])
+  const { subjects, grades } = localizeCatalog(raw, locale)
+  const levels = [...new Set(grades.map((g) => g.level))]
 
   return (
-    <>
-      <PageHero eyebrow="Subjects & grades" title="Support for every subject and every grade" description="Choose a subject or grade to see tutors who teach it." />
-      <div className="container-page grid gap-12 py-16 lg:grid-cols-[1fr_320px]">
-        <div className="grid gap-6 sm:grid-cols-2">
-          {byCategory.map(([cat, list]) => (
-            <section key={cat} className="card p-6">
-              <h2 className="font-sans text-lg font-semibold">{CATEGORY_LABELS[cat] ?? cat}</h2>
-              <ul className="mt-4 space-y-1">
-                {list.map((s) => (
-                  <li key={s.id}>
-                    <Link href={`/tutors?subject=${s.id}`} className="flex items-center justify-between rounded-lg px-3 py-2 transition hover:bg-brand-50 hover:text-brand-800">
-                      <span>{s.name}</span>
-                      {s.name_am && <span className="text-sm text-muted" lang="am">{s.name_am}</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-          {byCategory.length === 0 && <p className="text-muted">Subjects will appear here once configured.</p>}
-        </div>
-        <aside className="space-y-6">
-          {byLevel.map(([level, list]) => (
-            <section key={level} className="card p-6">
-              <h2 className="font-sans text-base font-semibold">{LEVEL_LABELS[level] ?? level}</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {list.map((g) => (
-                  <Link key={g.id} href={`/tutors?grade=${g.id}`} className="rounded-full bg-sand px-3 py-1.5 text-sm font-medium transition hover:bg-brand-600 hover:text-white">
-                    {g.name}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
-        </aside>
+    <section className="container-page py-12 sm:py-16">
+      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">{t.fx.shelfTitle}</h1>
+      <div className="mt-10">
+        {subjects.length ? (
+          <BookShelf
+            books={subjects.map((s) => ({ id: s.id, name: s.name, group: GROUP_LABEL[s.category] ?? s.category }))}
+            labels={{ findTutors: t.fx.findTutors, request: t.fx.requestSubject, close: t.fx.close, hint: t.fx.shelfHint }}
+          />
+        ) : (
+          <p className="text-muted">Subjects will appear here once configured.</p>
+        )}
       </div>
-    </>
+
+      <h2 className="mt-16 text-3xl font-bold tracking-tight">{t.search.grade}</h2>
+      <div className="mt-6 space-y-4">
+        {levels.map((level, li) => (
+          <div key={level} className="flex flex-wrap gap-2" data-reveal style={{ ['--i' as string]: li }}>
+            {grades
+              .filter((g) => g.level === level)
+              .map((g) => (
+                <Link
+                  key={g.id}
+                  href={`/tutors?grade=${g.id}`}
+                  className="rounded-full px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  style={{ background: LEVEL_COLORS[li % LEVEL_COLORS.length] }}
+                >
+                  {g.name}
+                </Link>
+              ))}
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }

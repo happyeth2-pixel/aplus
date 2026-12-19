@@ -1,3 +1,4 @@
+import { PHOTOS } from '@/lib/images'
 import type { Metadata } from 'next'
 import { Compass, HeartHandshake, ShieldCheck, Target } from 'lucide-react'
 import { getSettings } from '@/lib/settings'
@@ -10,7 +11,7 @@ export default async function AboutPage() {
   const { site } = await getSettings()
   return (
     <>
-      <PageHero eyebrow="About us" title={`${site.name}: trusted learning, at home`} description={`${site.tagline}. We connect families with qualified, verified tutors — and we stay responsible for the arrangement from the first call to the final exam.`} />
+      <PageHero photo={PHOTOS.teacherClass} eyebrow="About us" title={`${site.name}: trusted learning, at home`} description={`${site.tagline}. We connect families with qualified, verified tutors — and we stay responsible for the arrangement from the first call to the final exam.`} />
       <section className="container-page grid gap-12 py-16 lg:grid-cols-2">
         <div className="prose-plain space-y-4 text-lg leading-relaxed text-ink/85">
           <p>

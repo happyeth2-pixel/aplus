@@ -2,32 +2,44 @@
 
 @theme {
   --font-sans: var(--font-jakarta), var(--font-ethiopic), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), var(--font-ethiopic), ui-serif, Georgia, serif;
+  --font-display: var(--font-bricolage), var(--font-ethiopic), ui-serif, Georgia, serif;
 
-  --color-cream: #fbf8f2;
-  --color-sand: #f3ede1;
-  --color-ink: #0e1b2c;
-  --color-muted: #5b6676;
+  --color-cream: #fffdf8;
+  --color-sand: #f7f1e6;
+  --color-ink: #0f1e2e;
+  --color-muted: #5d6878;
 
-  --color-brand-50: #ebf8f3;
-  --color-brand-100: #cfeee2;
-  --color-brand-200: #a2dcc7;
-  --color-brand-300: #6cc4a6;
-  --color-brand-400: #3aa784;
-  --color-brand-500: #1c8c6a;
-  --color-brand-600: #117257;
-  --color-brand-700: #0e5b47;
-  --color-brand-800: #0d4939;
-  --color-brand-900: #0b3c30;
-  --color-brand-950: #05221b;
+  /* Navy from the logo */
+  --color-brand-50: #eef3f8;
+  --color-brand-100: #d7e2ee;
+  --color-brand-200: #b0c5dc;
+  --color-brand-300: #82a2c3;
+  --color-brand-400: #5781a8;
+  --color-brand-500: #2f6eaa;
+  --color-brand-600: #22568a;
+  --color-brand-700: #1e3952;
+  --color-brand-800: #172d41;
+  --color-brand-900: #112233;
+  --color-brand-950: #0a1521;
 
-  --color-gold-50: #fff8e6;
-  --color-gold-100: #feeec0;
-  --color-gold-200: #fde08a;
-  --color-gold-300: #fbcd4f;
-  --color-gold-400: #f6b829;
-  --color-gold-500: #e39b0b;
-  --color-gold-600: #bf7606;
+  /* Terracotta "plus" from the logo */
+  --color-gold-50: #fdf3ee;
+  --color-gold-100: #fbe2d5;
+  --color-gold-200: #f6c3a8;
+  --color-gold-300: #f0a07b;
+  --color-gold-400: #ff8a57;
+  --color-gold-500: #f26b3a;
+  --color-sun: #ffc93c;
+  --color-gold-600: #d4532a;
+
+  /* Chart / accent spectrum */
+  --color-c1: #2a5073;
+  --color-c2: #f26b3a;
+  --color-c3: #10b5a0;
+  --color-c4: #ffb620;
+  --color-c5: #8b5cf6;
+  --color-c6: #f43f7f;
+  --color-c7: #2f9bff;
 
   --shadow-soft: 0 1px 2px rgb(14 27 44 / 0.04), 0 8px 24px -8px rgb(14 27 44 / 0.12);
   --shadow-lift: 0 2px 4px rgb(14 27 44 / 0.05), 0 24px 48px -16px rgb(14 27 44 / 0.22);
@@ -106,7 +118,90 @@
   }
 }
 
+
+/* ───────────── Motion system ───────────── */
+
+/* Scroll reveal: elements with [data-reveal] fade/slide in when the observer adds .is-in.
+   Without JS (html lacks .js) everything is simply visible. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  filter: blur(6px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.8s ease;
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js [data-reveal='left'] { transform: translateX(-36px); }
+.js [data-reveal='right'] { transform: translateX(36px); }
+.js [data-reveal='zoom'] { transform: scale(0.92); }
+.js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
+
+/* Preloader: pure CSS, removes itself after the intro even if JS is slow. Shown once per session. */
+.preloader {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: var(--color-cream);
+  animation: preloader-out 0.55s cubic-bezier(0.7, 0, 0.3, 1) 1.05s forwards;
+}
+.preloader__mark { width: 92px; height: 84px; position: relative; }
+.preloader__dots {
+  position: absolute; inset: -14px;
+  background-image: radial-gradient(circle, var(--color-brand-700) 1.4px, transparent 1.6px);
+  background-size: 9px 9px;
+  -webkit-mask: url('/brand/mark.png') center / contain no-repeat; mask: url('/brand/mark.png') center / contain no-repeat;
+  animation: preloader-dots 0.9s ease-out both;
+}
+.preloader__img { position: absolute; inset: 0; animation: preloader-sharp 0.6s ease 0.55s both; }
+.preloader__bar { position: absolute; left: 50%; top: calc(50% + 70px); width: 120px; height: 2px; translate: -50% 0; background: rgb(15 30 46 / 0.1); overflow: hidden; border-radius: 2px; }
+.preloader__bar::after { content: ''; position: absolute; inset: 0; background: var(--color-gold-500); transform-origin: left; animation: preloader-bar 1s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.seen-intro .preloader { display: none; }
+@keyframes preloader-dots { from { opacity: 0; filter: blur(4px); transform: scale(1.15); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes preloader-sharp { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
+@keyframes preloader-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes preloader-out { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+
+/* Book flip (subjects shelf) */
+.book { perspective: 1400px; }
+.book__body { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.book:hover .book__body, .book:focus-within .book__body { transform: translateY(-18px) rotateX(6deg); }
+.book__cover { transform-origin: left center; transform-style: preserve-3d; backface-visibility: hidden; transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1); }
+.book[data-open='true'] .book__cover { transform: rotateY(-165deg); }
+.book__page { transition: opacity 0.4s ease 0.35s; }
+.book[data-open='false'] .book__page { opacity: 0; }
+
+/* Record sleeve (tutor cards): the round "disc" slides out on hover */
+.sleeve { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease; }
+.sleeve:hover { transform: translateY(-10px) rotate(-0.6deg); }
+.sleeve__disc { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.sleeve:hover .sleeve__disc { transform: translateX(46%) rotate(140deg); }
+
+/* Grid collage tiles */
+.tile { perspective: 900px; }
+.tile__inner { transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); }
+.tile[data-flip='true'] .tile__inner { transform: rotateY(180deg); }
+.tile__face { backface-visibility: hidden; }
+.tile__face--back { transform: rotateY(180deg); }
+
+/* Charts */
+.chart-draw { stroke-dasharray: var(--len, 2000); stroke-dashoffset: var(--len, 2000); animation: chart-draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards; }
+.chart-bar { transform-box: fill-box; transform-origin: bottom; animation: chart-bar 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
+.chart-ring { animation: chart-ring 1.3s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 120ms + 200ms); }
+@keyframes chart-draw { to { stroke-dashoffset: 0; } }
+.chart-hbar { transform-origin: left; animation: rank-grow 1s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 80ms + 150ms); }
+@keyframes rank-grow { from { transform: scaleX(0); } }
+@keyframes chart-bar { from { transform: scaleY(0); } }
+@keyframes chart-ring { from { stroke-dasharray: 0 999; } }
+
+.marquee { animation: marquee 40s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.text-stroke { -webkit-text-stroke: 1.5px var(--stroke, rgb(255 255 255 / 0.85)); color: transparent !important; }
+.noise::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.06; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .preloader { display: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

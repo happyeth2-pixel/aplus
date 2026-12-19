@@ -8,10 +8,13 @@ import { money } from '@/lib/format'
 import { EmptyState, PageHeader, Section, StatCard } from '@/components/ui/misc'
 import { ButtonLink } from '@/components/ui/button'
 import { RequestList, type RequestRow } from '@/components/dashboard/request-list'
+import { AreaChart, BarChart, ChartCard, Donut, RankBars, SERIES, bucketByMonth, lastMonths } from '@/components/dashboard/charts'
 
 export default async function AdminHome() {
   const profile = await requireAdmin()
   const supabase = await createClient()
+  const months = lastMonths(6)
+  const since = months[0].start.toISOString()
   const [catalog, { site }, apps, newReqs, activeReqs, pays, msgs, tutors, parents, recent, methods, approvedSum] = await Promise.all([
     getCatalog(),
     getSettings(),
@@ -26,6 +29,24 @@ export default async function AdminHome() {
     supabase.from('payment_methods').select('id', { count: 'exact', head: true }).eq('is_active', true),
     supabase.from('payments').select('amount').eq('status', 'approved').gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()),
   ])
+  const [{ data: payRows }, { data: reqRows }] = await Promise.all([
+    supabase.from('payments').select('amount, created_at').eq('status', 'approved').gte('created_at', since),
+    supabase.from('tutoring_requests').select('status, created_at, subject_ids').gte('created_at', since),
+  ])
+  const revenue = bucketByMonth(payRows ?? [], months, (r) => r.created_at, (r) => Number(r.amount))
+  const requestsByMonth = bucketByMonth(reqRows ?? [], months, (r) => r.created_at)
+  const STAGES: [string, string[]][] = [
+    ['New', ['new', 'contacted']],
+    ['Matching', ['reviewing', 'tutor_proposed', 'parent_confirmed', 'payment_pending']],
+    ['Active', ['active']],
+    ['Completed', ['completed']],
+    ['Cancelled', ['cancelled']],
+  ]
+  const pipeline = STAGES.map(([label, sts]) => ({ label, value: (reqRows ?? []).filter((r) => sts.includes(r.status)).length }))
+  const subjectCount = new Map<number, number>()
+  ;(reqRows ?? []).forEach((r) => (r.subject_ids ?? []).forEach((id: number) => subjectCount.set(id, (subjectCount.get(id) ?? 0) + 1)))
+  const topSubjects = [...subjectCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, value]) => ({ label: catalog.subjects.find((x) => x.id === id)?.name ?? `#${id}`, value }))
+  const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(Math.round(n)))
   const monthTotal = (approvedSum.data ?? []).reduce((s, p) => s + Number(p.amount), 0)
 
   const setup = [
@@ -73,6 +94,21 @@ export default async function AdminHome() {
         <StatCard label="Published tutors" value={tutors.count ?? 0} icon={GraduationCap} href="/admin/tutors" />
         <StatCard label="Parent accounts" value={parents.count ?? 0} icon={Users} href="/admin/parents" tone="blue" />
         <StatCard label="Verified this month" value={money(monthTotal)} icon={CreditCard} href="/admin/payments?status=approved" />
+      </div>
+
+      <div className="mt-8 grid gap-5 lg:grid-cols-2">
+        <ChartCard title="Verified payments · 6 months" value={money(revenue.reduce((a, b) => a + b.value, 0))} accent={SERIES[1]}>
+          <AreaChart id="rev" data={revenue} color={SERIES[1]} format={compact} />
+        </ChartCard>
+        <ChartCard title="Requests per month" value={requestsByMonth.reduce((a, b) => a + b.value, 0)} accent={SERIES[0]}>
+          <BarChart data={requestsByMonth} color={SERIES[0]} />
+        </ChartCard>
+        <ChartCard title="Request pipeline · 6 months" accent={SERIES[2]}>
+          <Donut data={pipeline} center={pipeline.reduce((a, b) => a + b.value, 0)} centerLabel="requests" />
+        </ChartCard>
+        <ChartCard title="Most requested subjects" accent={SERIES[3]}>
+          {topSubjects.length ? <RankBars data={topSubjects} color={SERIES[3]} /> : <p className="py-10 text-center text-sm text-muted">No requests yet.</p>}
+        </ChartCard>
       </div>
 
       <Section title="Open requests" description="New and in-progress requests, newest first." className="mt-8" actions={<ButtonLink href="/admin/requests" variant="ghost" size="sm">All requests</ButtonLink>}>

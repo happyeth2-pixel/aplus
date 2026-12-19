@@ -8,6 +8,7 @@ import { EmptyState, PageHeader, Section, StatCard } from '@/components/ui/misc'
 import { ButtonLink } from '@/components/ui/button'
 import { ContactButtons } from '@/components/site/contact'
 import { RequestList, type RequestRow } from '@/components/dashboard/request-list'
+import { BarChart, ChartCard, SERIES, bucketByMonth, lastMonths } from '@/components/dashboard/charts'
 
 export default async function ParentHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   const profile = await requireRole(['parent'])
@@ -23,6 +24,9 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
     supabase.from('lessons').select('id', { count: 'exact', head: true }).eq('status', 'logged').is('invoice_id', null),
     supabase.from('parent_invoices').select('total, paid_amount').eq('status', 'issued'),
   ])
+  const months = lastMonths(6)
+  const { data: lessonRows } = await supabase.from('lessons').select('lesson_date, hours').gte('lesson_date', months[0].start.toISOString().slice(0, 10))
+  const lessonHours = bucketByMonth(lessonRows ?? [], months, (r) => r.lesson_date, (r) => Number(r.hours))
   const amountDue = (openInvoices.data ?? []).reduce((s, i) => s + Number(i.total) - Number(i.paid_amount), 0)
   const requests = (reqs.data ?? []) as RequestRow[]
   const subjects = new Map(catalog.subjects.map((s) => [s.id, s.name]))
@@ -82,6 +86,12 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
         <StatCard label="Saved tutors" value={favs.count ?? 0} icon={Heart} href="/parent/favorites" tone="red" />
         <StatCard label="Payments" value={(pays.data ?? []).length} icon={CreditCard} href="/parent/payments" tone="amber" />
       </div>
+
+      {lessonHours.some((h) => h.value > 0) && (
+        <ChartCard title="Tutoring hours · 6 months" value={lessonHours.reduce((a, b) => a + b.value, 0)} accent={SERIES[2]} className="mt-6">
+          <BarChart data={lessonHours} color={SERIES[2]} height={160} />
+        </ChartCard>
+      )}
 
       <div className="mt-8 grid gap-6 xl:grid-cols-[1fr_340px]">
         <Section title="Recent requests" actions={<ButtonLink href="/parent/requests" variant="ghost" size="sm">View all</ButtonLink>}>

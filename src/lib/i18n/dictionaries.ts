@@ -1,12 +1,14 @@
 /**
- * Interface text in English and Amharic. Client-safe (plain strings only, so
+ * Interface text in English, Amharic and Afaan Oromoo (see om.ts). Client-safe (plain strings only, so
  * sections can be passed to client components). Use fmt() for {placeholders}.
  *
  * NOTE: the Amharic was written for this project and should be reviewed by a
  * native speaker before launch.
  */
 
-export const LOCALES = ['en', 'am'] as const
+import { om } from './om'
+
+export const LOCALES = ['en', 'am', 'om'] as const
 export type Locale = (typeof LOCALES)[number]
 
 const en = {
@@ -262,6 +264,43 @@ const en = {
     closed: 'Online registration is closed right now. Please contact our office and we will help you.',
     shellTitle: 'Learning that comes home.',
     shellPoints: ['Verified, interviewed tutors', 'Matched to your child’s grade and needs', 'Office support by phone and WhatsApp', 'Trial lesson and free replacement'],
+  },
+  fx: {
+    step: 'Step',
+    shelfEyebrow: 'Subjects',
+    shelfTitle: 'Pull a subject off the shelf',
+    shelfText: 'KG to Grade 12, Ethiopian curriculum and international schools.',
+    shelfHint: 'Hover a book to pull it out — click to open it.',
+    findTutors: 'Find tutors for this subject',
+    requestSubject: 'Request a tutor for this subject',
+    close: 'Close',
+    collageEyebrow: 'Learning at home',
+    collageTitle: 'One tutor. One child. Full attention.',
+    collageText: 'Classrooms are crowded. At home, a tutor works at your child’s pace, on the exact topics they find hard, at times that suit your family.',
+    collageAlt: 'A collage of classroom and study photos that keeps changing',
+    photosNote: 'Photos are illustrative stock images from Unsplash — not our tutors or students.',
+    enterHouse: 'Step inside',
+    nextRoom: 'Next room',
+    lastRoom: 'That’s the whole house — we’re ready when you are.',
+    credits: 'Image credits',
+    stat1: 'Grades covered',
+    stat2: 'Languages',
+    stat3: 'Office support',
+    chooseTitle: 'Choose your tutor',
+    all: 'All',
+    female: 'Female',
+    male: 'Male',
+    lowestPrice: 'Lowest price',
+    seeAll: 'See all tutors',
+    perHourLabel: 'per hour',
+    chooseCta: 'Choose a tutor',
+    emptyPicker: 'Tutor profiles are being verified. Tell us what you need — we’ll match you.',
+    noMatch: 'No tutors here yet.',
+    home: 'Home',
+    account: 'Account',
+    call: 'Call',
+    chips: ['ID-checked', 'Interviewed', 'Free replacement'],
+    howShort: 'How it works',
   },
   parentNav: {
     overview: 'Overview',
@@ -532,6 +571,43 @@ const am: Dict = {
     shellTitle: 'ትምህርት እቤትዎ ድረስ።',
     shellPoints: ['የተረጋገጡና ቃለ መጠይቅ የተደረገላቸው አስጠኚዎች', 'ከልጅዎ ክፍልና ፍላጎት ጋር የሚስማሙ', 'በስልክና በዋትስአፕ የቢሮ ድጋፍ', 'የሙከራ ትምህርትና ነፃ ቅያሬ'],
   },
+  fx: {
+    step: 'ደረጃ',
+    shelfEyebrow: 'የትምህርት ዓይነቶች',
+    shelfTitle: 'ከመደርደሪያው የትምህርት ዓይነት ይምረጡ',
+    shelfText: 'ከኬጂ እስከ 12ኛ ክፍል፣ የኢትዮጵያ ሥርዓተ ትምህርትና ዓለም አቀፍ ትምህርት ቤቶች።',
+    shelfHint: 'መጽሐፉን ለማውጣት ጠቋሚውን ያሳርፉ — ለመክፈት ይጫኑ።',
+    findTutors: 'ለዚህ ትምህርት አስጠኚ ይፈልጉ',
+    requestSubject: 'ለዚህ ትምህርት አስጠኚ ይጠይቁ',
+    close: 'ዝጋ',
+    collageEyebrow: 'ቤት ውስጥ መማር',
+    collageTitle: 'አንድ አስጠኚ። አንድ ልጅ። ሙሉ ትኩረት።',
+    collageText: 'ክፍሎች የተጨናነቁ ናቸው። ቤት ውስጥ አስጠኚው በልጅዎ ፍጥነት፣ በሚከብዳቸው ርዕሶች ላይ፣ ለቤተሰብዎ በሚመች ሰዓት ያስተምራል።',
+    collageAlt: 'የሚቀያየሩ የክፍልና የጥናት ፎቶዎች ስብስብ',
+    photosNote: 'ፎቶዎቹ ከUnsplash የተወሰዱ ማሳያ ምስሎች ናቸው — የእኛ አስጠኚዎች ወይም ተማሪዎች አይደሉም።',
+    enterHouse: 'ወደ ውስጥ ይግቡ',
+    nextRoom: 'ቀጣዩ ክፍል',
+    lastRoom: 'ቤቱ ይህ ነው — ዝግጁ ሲሆኑ እኛም ዝግጁ ነን።',
+    credits: 'የምስል ምንጮች',
+    stat1: 'የተሸፈኑ ክፍሎች',
+    stat2: 'ቋንቋዎች',
+    stat3: 'የቢሮ ድጋፍ',
+    chooseTitle: 'አስጠኚዎን ይምረጡ',
+    all: 'ሁሉም',
+    female: 'ሴት',
+    male: 'ወንድ',
+    lowestPrice: 'ዝቅተኛ ዋጋ',
+    seeAll: 'ሁሉንም አስጠኚዎች ይመልከቱ',
+    perHourLabel: 'በሰዓት',
+    chooseCta: 'አስጠኚ ይምረጡ',
+    emptyPicker: 'የአስጠኚዎች መገለጫ እየተረጋገጠ ነው። የሚፈልጉትን ይንገሩን — እናገናኝዎታለን።',
+    noMatch: 'እዚህ እስካሁን አስጠኚ የለም።',
+    home: 'መነሻ',
+    account: 'መለያ',
+    call: 'ይደውሉ',
+    chips: ['መታወቂያ የተረጋገጠ', 'ቃለ መጠይቅ የተደረገ', 'ነጻ መተኪያ'],
+    howShort: 'እንዴት ይሰራል',
+  },
   parentNav: {
     overview: 'አጠቃላይ',
     requests: 'ጥያቄዎቼ',
@@ -546,7 +622,13 @@ const am: Dict = {
   },
 }
 
-export const DICTIONARIES: Record<Locale, Dict> = { en, am }
+export const DICTIONARIES: Record<Locale, Dict> = { en, am, om }
+
+export const LOCALE_NAMES: Record<Locale, { short: string; name: string }> = {
+  en: { short: 'EN', name: 'English' },
+  am: { short: 'አማ', name: 'አማርኛ' },
+  om: { short: 'OM', name: 'Afaan Oromoo' },
+}
 
 /** Replace {key} placeholders. */
 export function fmt(template: string, values: Record<string, string | number>) {

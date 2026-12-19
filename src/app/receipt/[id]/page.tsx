@@ -34,7 +34,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <article className="mx-auto max-w-2xl rounded-2xl bg-white p-8 shadow-soft sm:p-12 print:shadow-none">
         <header className="flex items-start justify-between border-b border-ink/10 pb-6">
           <div className="flex items-center gap-3">
-            <LogoMark className="size-11" />
+            <LogoMark className="h-12" />
             <div>
               <p className="font-display text-xl font-semibold">{site.name}</p>
               <p className="text-sm text-muted">{site.address}{site.phone ? ` · ${formatPhone(site.phone)}` : ''}</p>

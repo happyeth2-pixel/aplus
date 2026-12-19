@@ -1,3 +1,4 @@
+import { PHOTOS } from '@/lib/images'
 import type { Metadata } from 'next'
 import { ChevronDown } from 'lucide-react'
 import { createPublicClient } from '@/lib/supabase/public'
@@ -29,7 +30,7 @@ export default async function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <PageHero eyebrow="FAQ" title="Frequently asked questions" />
+      <PageHero photo={PHOTOS.books} eyebrow="FAQ" title="Frequently asked questions" />
       <section className="container-page max-w-3xl py-16">
         {groups.length === 0 && <p className="text-muted">No questions yet.</p>}
         {groups.map(([cat, list]) => (

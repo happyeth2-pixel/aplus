@@ -1,15 +1,10 @@
 'use server'
 
-import crypto from 'node:crypto'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
 import { requireRole } from '@/lib/auth'
 import { getSettings } from '@/lib/settings'
 import { optStr, str } from '@/lib/format'
-import { SITE_URL } from '@/lib/env'
-import { chapaInitialize, chapaPhone, isChapaConfigured } from '@/lib/chapa'
 import type { ActionState, Profile } from '@/lib/types'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
@@ -92,45 +87,3 @@ export async function submitPayment(_: ActionState, form: FormData): Promise<Act
  * Nothing is marked paid here: the payment is recorded only after the
  * server verifies the transaction with the gateway (lib/chapa).
  */
-export async function startOnlinePayment(_: ActionState, form: FormData): Promise<ActionState> {
-  const profile = await requireRole(['tutor', 'parent'])
-  if (!isChapaConfigured()) return { error: 'Online payment is not available. Please use another payment method.' }
-  const supabase = await createClient()
-  const due = await amountDue(profile, supabase, form)
-  if ('error' in due) return { error: due.error }
-  const { data: method } = await supabase.from('payment_methods').select('id').eq('id', Number(str(form, 'method_id'))).eq('is_active', true).eq('kind', 'online').maybeSingle()
-  if (!method) return { error: 'Online payment is not available. Please use another payment method.' }
-
-  const { site } = await getSettings()
-  const txRef = `APT-${crypto.randomUUID()}`
-  const admin = createAdminClient()
-  const { error } = await admin.from('online_checkouts').insert({
-    tx_ref: txRef,
-    payer_id: profile.id,
-    purpose: due.purpose,
-    invoice_id: due.invoiceId,
-    method_id: method.id,
-    amount: due.amount,
-  })
-  if (error) {
-    console.error('online checkout insert', error.message)
-    return { error: 'Could not start the payment. Please try again.' }
-  }
-  const [firstName, ...rest] = profile.full_name.split(' ')
-  const res = await chapaInitialize({
-    txRef,
-    amount: due.amount,
-    firstName,
-    lastName: rest.join(' '),
-    phone: chapaPhone(profile.phone),
-    callbackUrl: `${SITE_URL}/api/payments/chapa`,
-    returnUrl: `${SITE_URL}/pay/return?tx=${encodeURIComponent(txRef)}`,
-    title: site.name,
-    description: due.label,
-  })
-  if ('error' in res) {
-    await admin.from('online_checkouts').update({ status: 'failed' }).eq('tx_ref', txRef)
-    return { error: res.error }
-  }
-  redirect(res.checkoutUrl)
-}

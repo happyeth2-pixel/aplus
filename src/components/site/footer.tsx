@@ -18,8 +18,8 @@ export function Footer({ site, t = DICTIONARIES.en.footer }: { site: SiteSetting
   const wa = whatsappLink(site.whatsapp || site.phone)
   const year = new Date().getFullYear()
   return (
-    <footer className="relative mt-24 overflow-hidden bg-brand-950 text-brand-100">
-      <div className="pattern-tibeb h-2 opacity-80" aria-hidden />
+    <footer className="relative overflow-hidden bg-brand-950 pb-24 text-brand-100 sm:pb-0">
+      <div className="h-1.5 bg-gradient-to-r from-brand-500 via-gold-500 to-c3" aria-hidden />
       <div className="container-page grid gap-12 py-16 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Logo name={site.name} light />
@@ -68,6 +68,8 @@ export function Footer({ site, t = DICTIONARIES.en.footer }: { site: SiteSetting
             <Link href="/safety#policies" className="hover:text-white">{t.refund}</Link>
             <span className="mx-2">·</span>
             <Link href="/contact?kind=complaint" className="hover:text-white">{t.report}</Link>
+            <span className="mx-2">·</span>
+            <Link href="/credits" className="hover:text-white">Image credits</Link>
           </p>
         </div>
       </div>

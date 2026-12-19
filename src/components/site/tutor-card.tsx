@@ -24,26 +24,55 @@ export function SampleBadge({ t = EN }: { t?: C }) {
   )
 }
 
-export function TutorCard({ tutor, showRate = true, currency = 'ETB', t = EN }: { tutor: PublicTutor; showRate?: boolean; currency?: string; t?: C }) {
+const SLEEVES = ['#1e3952', '#f26b3a', '#10b5a0', '#8b5cf6', '#e09a00', '#f43f7f', '#2f9bff']
+
+/**
+ * Tutor card styled as a record sleeve: hovering lifts the sleeve and slides the record
+ * (the tutor's photo as its label) out to the side. Clicking opens the profile.
+ */
+export function TutorCard({ tutor, showRate = true, currency = 'ETB', t = EN, index = 0 }: { tutor: PublicTutor; showRate?: boolean; currency?: string; t?: C; index?: number }) {
+  const color = SLEEVES[index % SLEEVES.length]
   return (
-    <Link
-      href={`/tutors/${tutor.slug}`}
-      className="group card relative flex flex-col overflow-hidden p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
-    >
-      <div className="flex items-start gap-4">
-        <div className="relative">
-          <Avatar src={photoUrl(tutor.photo_path)} name={tutor.display_name} size={64} className="ring-4 ring-cream" />
-          {tutor.is_verified && (
-            <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-white">
-              <BadgeCheck className="size-5 text-brand-600" aria-label={t.verifiedTutor} />
-            </span>
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate font-sans text-lg font-semibold group-hover:text-brand-700">{tutor.display_name}</h3>
-            {tutor.is_sample && <SampleBadge t={t} />}
+    <Link href={`/tutors/${tutor.slug}`} className="sleeve group relative block focus-visible:outline-offset-4">
+      {/* the record */}
+      <span
+        aria-hidden
+        className="sleeve__disc absolute top-5 right-4 z-0 grid size-36 place-items-center rounded-full shadow-xl"
+        style={{ background: 'repeating-radial-gradient(circle, #151515 0 2px, #262626 2px 4px)' }}
+      >
+        <span className="grid size-14 place-items-center overflow-hidden rounded-full ring-4" style={{ ['--tw-ring-color' as string]: color }}>
+          <Avatar src={photoUrl(tutor.photo_path)} name={tutor.display_name} size={56} />
+        </span>
+      </span>
+
+      {/* the sleeve */}
+      <div className="relative z-10 flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-white shadow-soft ring-1 ring-ink/8 transition-shadow duration-500 group-hover:shadow-lift">
+        <div className="relative h-28 overflow-hidden" style={{ background: color }}>
+          <span className="absolute inset-0 opacity-25 [background:repeating-linear-gradient(-45deg,transparent_0_10px,rgba(255,255,255,0.35)_10px_11px)]" aria-hidden />
+          <span className="absolute -right-3 -bottom-8 font-display text-8xl leading-none font-bold text-white/15" aria-hidden>
+            {tutor.display_name.split(' ').map((w) => w[0]).join('').slice(0, 2)}
+          </span>
+          <div className="absolute bottom-0 left-5 translate-y-1/2">
+            <div className="relative">
+              <Avatar src={photoUrl(tutor.photo_path)} name={tutor.display_name} size={64} className="ring-4 ring-white" />
+              {tutor.is_verified && (
+                <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-white">
+                  <BadgeCheck className="size-5 text-c3" aria-label={t.verifiedTutor} />
+                </span>
+              )}
+            </div>
           </div>
+          {tutor.is_sample && <span className="absolute top-3 left-3"><SampleBadge t={t} /></span>}
+          {showRate && tutor.hourly_rate ? (
+            <span className="absolute top-3 right-3 rounded-2xl bg-white px-3 py-1.5 text-right leading-none shadow-md">
+              <span className="block font-display text-lg font-bold text-ink">{money(tutor.hourly_rate, currency)}</span>
+              <span className="text-[10px] font-semibold text-muted uppercase">{t.perHour}</span>
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex flex-1 flex-col p-5 pt-11">
+          <h3 className="truncate font-sans text-lg font-bold group-hover:text-brand-700">{tutor.display_name}</h3>
           <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-muted">
             <GraduationCap className="size-4 shrink-0" aria-hidden />
             {[tutor.education_level, tutor.institution].filter(Boolean).join(' · ') || t.eduOnProfile}
@@ -59,40 +88,35 @@ export function TutorCard({ tutor, showRate = true, currency = 'ETB', t = EN }: 
               {tutor.years_experience > 0 ? fmt(tutor.years_experience > 1 ? t.yearsExpPlural : t.yearsExp, { n: tutor.years_experience }) : t.newTutor}
             </span>
           </div>
+
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {tutor.subject_names.slice(0, 4).map((s) => (
+              <span key={s} className="rounded-full px-2.5 py-1 text-xs font-semibold" style={{ background: `color-mix(in oklab, ${color} 12%, white)`, color }}>{s}</span>
+            ))}
+            {tutor.subject_names.length > 4 && <span className="rounded-full px-2 py-1 text-xs text-muted">+{tutor.subject_names.length - 4}</span>}
+          </div>
+
+          <div className="mt-auto space-y-1.5 pt-4 text-sm text-muted">
+            <p className="flex items-center gap-1.5 truncate"><BookOpen className="size-4 shrink-0" aria-hidden />{gradeRange(tutor.grade_names, t)}</p>
+            <p className="flex items-center gap-1.5 truncate">
+              <MapPin className="size-4 shrink-0" aria-hidden />
+              {tutor.location_names.length ? tutor.location_names.slice(0, 3).join(', ') + (tutor.location_names.length > 3 ? '…' : '') : t.locationOnRequest}
+            </p>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between border-t border-ink/8 pt-4">
+            {showRate && tutor.hourly_rate ? (
+              <p className="text-sm">
+                <span className="text-muted">{t.from} </span>
+                <span className="font-bold text-ink">{money(tutor.hourly_rate, currency)}</span>
+                <span className="text-muted">{t.perHour}</span>
+              </p>
+            ) : (
+              <p className="text-sm text-muted">{t.feeByPhone}</p>
+            )}
+            <span className="text-sm font-bold transition group-hover:translate-x-1" style={{ color }}>{t.viewProfile}</span>
+          </div>
         </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {tutor.subject_names.slice(0, 4).map((s) => (
-          <span key={s} className="rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-ink/80">{s}</span>
-        ))}
-        {tutor.subject_names.length > 4 && (
-          <span className="rounded-full px-2 py-1 text-xs text-muted">+{tutor.subject_names.length - 4}</span>
-        )}
-      </div>
-
-      <div className="mt-auto space-y-1.5 pt-4 text-sm text-muted">
-        <p className="flex items-center gap-1.5 truncate">
-          <BookOpen className="size-4 shrink-0" aria-hidden />
-          {gradeRange(tutor.grade_names, t)}
-        </p>
-        <p className="flex items-center gap-1.5 truncate">
-          <MapPin className="size-4 shrink-0" aria-hidden />
-          {tutor.location_names.length ? tutor.location_names.slice(0, 3).join(', ') + (tutor.location_names.length > 3 ? '…' : '') : t.locationOnRequest}
-        </p>
-      </div>
-
-      <div className="mt-4 flex items-center justify-between border-t border-ink/8 pt-4">
-        {showRate && tutor.hourly_rate ? (
-          <p className="text-sm">
-            <span className="text-muted">{t.from} </span>
-            <span className="font-bold text-ink">{money(tutor.hourly_rate, currency)}</span>
-            <span className="text-muted">{t.perHour}</span>
-          </p>
-        ) : (
-          <p className="text-sm text-muted">{t.feeByPhone}</p>
-        )}
-        <span className="text-sm font-semibold text-brand-700 transition group-hover:translate-x-0.5">{t.viewProfile}</span>
       </div>
     </Link>
   )

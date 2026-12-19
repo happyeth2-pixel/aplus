@@ -1,3 +1,4 @@
+import { PHOTOS } from '@/lib/images'
 import type { Metadata } from 'next'
 import { Check, Landmark } from 'lucide-react'
 import { getSettings } from '@/lib/settings'
@@ -16,7 +17,7 @@ export default async function PricingPage() {
 
   return (
     <>
-      <PageHero eyebrow="Pricing" title="Clear fees, agreed before lessons begin" description={pricing.intro} />
+      <PageHero photo={PHOTOS.boyPaper} eyebrow="Pricing" title="Clear fees, agreed before lessons begin" description={pricing.intro} />
       <section className="container-page py-16">
         {pricing.tiers.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-3">

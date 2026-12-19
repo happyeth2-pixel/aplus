@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react'
+import Image from 'next/image'
+import { PHOTOS, type Photo } from '@/lib/images'
+import { Scatter } from '@/components/fx/scatter'
 import { Search } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { Catalog } from '@/lib/catalog'
@@ -26,16 +29,17 @@ export function SectionHeading({
   )
 }
 
-export function PageHero({ eyebrow, title, description, children }: { eyebrow?: string; title: ReactNode; description?: ReactNode; children?: ReactNode }) {
+export function PageHero({ eyebrow, title, description, children, photo = PHOTOS.childrenRoom }: { eyebrow?: string; title: ReactNode; description?: ReactNode; children?: ReactNode; photo?: Photo }) {
   return (
-    <section className="relative overflow-hidden border-b border-ink/5">
-      <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" aria-hidden />
-      <div className="absolute -top-24 right-0 size-96 rounded-full bg-gold-200/40 blur-3xl" aria-hidden />
-      <div className="container-page relative py-16 sm:py-20">
+    <section className="relative isolate overflow-hidden">
+      <Image src={photo.src} alt="" aria-hidden priority placeholder="blur" sizes="100vw" className="absolute inset-0 -z-20 size-full object-cover" />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-white via-white/85 to-white/30 lg:bg-gradient-to-r lg:from-white lg:via-white/85 lg:to-white/10" aria-hidden />
+      <Scatter layer="back" count={12} seed={21} className="max-sm:hidden" />
+      <div className="container-page relative z-10 py-14 sm:py-24">
         <div className="max-w-3xl animate-fade-up">
           {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-          <h1 className="text-4xl leading-[1.08] font-semibold sm:text-5xl">{title}</h1>
-          {description && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>}
+          <h1 className="text-4xl leading-[1.04] font-bold tracking-tight text-brand-800 sm:text-6xl">{title}</h1>
+          {description && <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">{description}</p>}
           {children && <div className="mt-8">{children}</div>}
         </div>
       </div>

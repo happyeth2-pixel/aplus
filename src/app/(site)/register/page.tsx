@@ -21,7 +21,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       title={t.registerTitle}
       t={t}
       subtitle={
-        locale === 'am' ? (
+        locale !== 'en' ? (
           <>{t.registerSubtitle} <Link href="/request" className="font-semibold text-brand-700 underline">{dict.common.requestTutor}</Link></>
         ) : (
         <>

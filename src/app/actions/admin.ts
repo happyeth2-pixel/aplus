@@ -335,7 +335,7 @@ export async function savePaymentMethod(_: ActionState, form: FormData): Promise
   if (name.length < 2) return { error: 'Enter a name.', fieldErrors: { name: 'Required' } }
   const row = {
     name,
-    kind: str(form, 'kind') === 'online' ? 'online' : 'manual',
+    kind: 'manual',
     account_name: optStr(form, 'account_name'),
     account_number: optStr(form, 'account_number'),
     instructions: optStr(form, 'instructions'),
@@ -452,6 +452,9 @@ export async function saveSettings(_: ActionState, form: FormData): Promise<Acti
         hero_title_am: str(form, 'hero_title_am'),
         hero_subtitle_am: str(form, 'hero_subtitle_am'),
         announcement_am: str(form, 'announcement_am'),
+        hero_title_om: str(form, 'hero_title_om'),
+        hero_subtitle_om: str(form, 'hero_subtitle_om'),
+        announcement_om: str(form, 'announcement_om'),
       }
       break
     default:

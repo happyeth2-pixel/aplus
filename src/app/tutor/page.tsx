@@ -9,6 +9,7 @@ import { formatDate, money } from '@/lib/format'
 import { Badge, PageHeader, Section, StatCard } from '@/components/ui/misc'
 import { ButtonLink } from '@/components/ui/button'
 import { ContactButtons } from '@/components/site/contact'
+import { AreaChart, BarChart, ChartCard, SERIES, bucketByMonth, lastMonths } from '@/components/dashboard/charts'
 
 export default async function TutorHome() {
   const profile = await requireRole(['tutor'])
@@ -21,6 +22,14 @@ export default async function TutorHome() {
     supabase.from('tutor_earnings').select('tutor_amount, status, payout_reference').eq('status', 'paid').is('payout_reference', null),
   ])
   const ready = (earnings ?? []).reduce((s, e) => s + Number(e.tutor_amount), 0)
+  const months = lastMonths(6)
+  const [{ data: lessonRows }, { data: earnRows }] = await Promise.all([
+    supabase.from('lessons').select('lesson_date, hours').eq('tutor_id', profile.id).gte('lesson_date', months[0].start.toISOString().slice(0, 10)),
+    supabase.from('tutor_earnings').select('period_start, tutor_amount').gte('period_start', months[0].start.toISOString().slice(0, 10)),
+  ])
+  const hours = bucketByMonth(lessonRows ?? [], months, (r) => r.lesson_date, (r) => Number(r.hours))
+  const earned = bucketByMonth(earnRows ?? [], months, (r) => r.period_start, (r) => Number(r.tutor_amount))
+  const hasActivity = hours.some((h) => h.value > 0) || earned.some((e) => e.value > 0)
   const status = APPLICATION_STATUSES[tutor.application_status]
   const done = checklist.filter((c) => c.done).length
 
@@ -52,6 +61,17 @@ export default async function TutorHome() {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <StatCard label="Current students — log lessons" value={students ?? 0} icon={CalendarCheck} href="/tutor/placements" />
           <StatCard label="Earnings ready for payout" value={money(ready)} icon={Wallet} href="/tutor/earnings" tone="amber" />
+        </div>
+      )}
+
+      {hasActivity && (
+        <div className="mt-6 grid gap-5 lg:grid-cols-2">
+          <ChartCard title="Teaching hours · 6 months" value={hours.reduce((a, b) => a + b.value, 0)} accent={SERIES[2]}>
+            <BarChart data={hours} color={SERIES[2]} />
+          </ChartCard>
+          <ChartCard title="Your earnings · 6 months" value={money(earned.reduce((a, b) => a + b.value, 0))} accent={SERIES[1]}>
+            <AreaChart id="earn" data={earned} color={SERIES[1]} format={(n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))} />
+          </ChartCard>
         </div>
       )}
 

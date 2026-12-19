@@ -120,7 +120,7 @@ export function PaymentMethodForm({ method }: { method?: PaymentMethod }) {
       {method && <input type="hidden" name="id" value={method.id} />}
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Name" name="name" required defaultValue={method?.name} placeholder="e.g. Commercial Bank of Ethiopia" />
-        <SelectField label="Type" name="kind" defaultValue={method?.kind ?? 'manual'} options={[{ value: 'manual', label: 'Manual (bank, mobile money, cash)' }, { value: 'online', label: 'Online (configured gateway)' }]} />
+        <input type="hidden" name="kind" value="manual" />
         <TextField label="Account name" name="account_name" defaultValue={method?.account_name ?? ''} />
         <TextField label="Account / phone number" name="account_number" defaultValue={method?.account_number ?? ''} />
       </div>

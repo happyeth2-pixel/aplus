@@ -28,32 +28,51 @@ export default async function TutorsPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="container-page py-10 sm:py-14">
-      <div className="max-w-2xl">
-        <p className="eyebrow mb-3">{t.eyebrow}</p>
-        <h1 className="text-4xl font-semibold sm:text-5xl">{t.title}</h1>
-        <p className="mt-4 text-lg text-muted">
-          {t.intro}
-        </p>
-      </div>
+      <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">{t.title}</h1>
+      <nav aria-label={t.gender} className="mt-6 flex flex-wrap gap-2">
+        {([['', dict.fx.all], ['female', dict.fx.female], ['male', dict.fx.male]] as const).map(([g, label]) => {
+          const on = (filters.gender ?? '') === g
+          return (
+            <Link
+              key={g || 'all'}
+              href={`/tutors${filtersToQuery({ ...filters, gender: (g || undefined) as TutorFilters['gender'] }, { page: 1 })}`}
+              aria-current={on ? 'true' : undefined}
+              className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${on ? 'bg-brand-700 text-white shadow-md' : 'bg-white text-ink/70 ring-1 ring-ink/10 hover:ring-ink/25'}`}
+            >
+              {label}
+            </Link>
+          )
+        })}
+        <Link
+          href={`/tutors${filtersToQuery(filters, { sort: 'rate_low', page: 1 })}`}
+          className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${filters.sort === 'rate_low' ? 'bg-gold-500 text-white' : 'bg-white text-ink/70 ring-1 ring-ink/10 hover:ring-ink/25'}`}
+        >
+          {dict.fx.lowestPrice}
+        </Link>
+      </nav>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[280px_1fr]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
         <aside>
-          <details className="group card lg:open:block" open>
-            <summary className="flex cursor-pointer list-none items-center justify-between p-5 font-semibold lg:pointer-events-none">
-              <span className="flex items-center gap-2"><SlidersHorizontal className="size-4" /> {t.filters} {active > 0 && <span className="rounded-full bg-brand-600 px-2 text-xs text-white">{active}</span>}</span>
-              <span className="text-sm text-muted lg:hidden">{t.showHide}</span>
+          <details className="card lg:hidden" open={active > 0}>
+            <summary className="flex cursor-pointer list-none items-center justify-between p-5 font-bold">
+              <span className="flex items-center gap-2"><SlidersHorizontal className="size-4" /> {t.filters} {active > 0 && <span className="rounded-full bg-gold-500 px-2 text-xs text-white">{active}</span>}</span>
+              <span className="text-sm text-muted">{t.showHide}</span>
             </summary>
             <FilterForm filters={filters} catalog={catalog} t={t} slots={dict.slots} />
           </details>
+          <div className="card sticky top-24 hidden lg:block">
+            <p className="flex items-center gap-2 p-5 pb-0 font-bold"><SlidersHorizontal className="size-4" /> {t.filters}</p>
+            <FilterForm filters={filters} catalog={catalog} t={t} slots={dict.slots} />
+          </div>
         </aside>
 
         <section aria-live="polite">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted">
-              {result.total === 0 ? t.noneFound : result.total === 1 ? t.foundOne : fmt(t.found, { n: result.total })}
-            </p>
-            <SortLinks filters={filters} t={t} />
-          </div>
+          {result.total > 0 && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-muted">{result.total === 1 ? t.foundOne : fmt(t.found, { n: result.total })}</p>
+              <SortLinks filters={filters} t={t} />
+            </div>
+          )}
 
           {result.error ? (
             <EmptyState icon={SearchX} title={t.errorTitle} description={result.error} />
@@ -73,8 +92,12 @@ export default async function TutorsPage({ searchParams }: { searchParams: Promi
             />
           ) : (
             <>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {result.tutors.map((tu) => <TutorCard key={tu.id} tutor={localizeTutor(tu, catalog, locale)} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={dict.card} />)}
+              <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+                {result.tutors.map((tu, i) => (
+                  <div key={tu.id} className="animate-fade-up" style={{ animationDelay: `${(i % 9) * 70}ms` }}>
+                    <TutorCard tutor={localizeTutor(tu, catalog, locale)} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={dict.card} index={i} />
+                  </div>
+                ))}
               </div>
               <Pagination
                 page={filters.page ?? 1}
@@ -82,10 +105,9 @@ export default async function TutorsPage({ searchParams }: { searchParams: Promi
                 pageSize={PAGE_SIZE}
                 hrefFor={(p) => `/tutors${filtersToQuery(filters, { page: p })}`}
               />
-              <div className="mt-12 rounded-2xl border border-brand-200 bg-brand-50 p-6 text-center">
-                <p className="font-semibold text-brand-900">{t.notSure}</p>
-                <p className="mt-1 text-sm text-brand-800/80">{t.notSureText}</p>
-                <ButtonLink href="/request" className="mt-4" size="sm">{t.recommend}</ButtonLink>
+              <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-gold-500 to-sun p-6 text-white">
+                <p className="text-lg font-bold">{t.notSure}</p>
+                <ButtonLink href="/request" className="bg-white text-gold-600 hover:bg-white/90">{t.recommend}</ButtonLink>
               </div>
             </>
           )}
