@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --font-sans: var(--font-jakarta), var(--font-ethiopic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), var(--font-ethiopic), ui-serif, Georgia, serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-cream: #fbf8f2;
+  --color-sand: #f3ede1;
+  --color-ink: #0e1b2c;
+  --color-muted: #5b6676;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-brand-50: #ebf8f3;
+  --color-brand-100: #cfeee2;
+  --color-brand-200: #a2dcc7;
+  --color-brand-300: #6cc4a6;
+  --color-brand-400: #3aa784;
+  --color-brand-500: #1c8c6a;
+  --color-brand-600: #117257;
+  --color-brand-700: #0e5b47;
+  --color-brand-800: #0d4939;
+  --color-brand-900: #0b3c30;
+  --color-brand-950: #05221b;
+
+  --color-gold-50: #fff8e6;
+  --color-gold-100: #feeec0;
+  --color-gold-200: #fde08a;
+  --color-gold-300: #fbcd4f;
+  --color-gold-400: #f6b829;
+  --color-gold-500: #e39b0b;
+  --color-gold-600: #bf7606;
+
+  --shadow-soft: 0 1px 2px rgb(14 27 44 / 0.04), 0 8px 24px -8px rgb(14 27 44 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(14 27 44 / 0.05), 0 24px 48px -16px rgb(14 27 44 / 0.22);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight text-balance;
+  }
+  ::selection {
+    @apply bg-gold-200 text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .card {
+    @apply rounded-2xl border border-ink/8 bg-white shadow-soft;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-600;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .field-input {
+    @apply block w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-[15px] text-ink shadow-xs transition
+      placeholder:text-muted/60 hover:border-ink/25 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none
+      disabled:cursor-not-allowed disabled:bg-sand/60;
+  }
+  .field-input[aria-invalid="true"] {
+    @apply border-red-500 focus:ring-red-500/15;
+  }
+  .prose-plain p + p {
+    @apply mt-4;
+  }
+  .bg-grid {
+    background-image: linear-gradient(to right, rgb(14 27 44 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(14 27 44 / 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .pattern-tibeb {
+    /* Subtle woven border inspired by Ethiopian tibeb textile bands */
+    background-image: repeating-linear-gradient(135deg, var(--color-gold-400) 0 6px, transparent 6px 12px),
+      repeating-linear-gradient(45deg, var(--color-brand-500) 0 6px, transparent 6px 12px);
+    background-size: 24px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
 }

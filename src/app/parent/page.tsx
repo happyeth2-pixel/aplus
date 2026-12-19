@@ -1,0 +1,101 @@
+import { CreditCard, Heart, ListChecks, Plus, Users } from 'lucide-react'
+import { requireRole } from '@/lib/auth'
+import { createClient } from '@/lib/supabase/server'
+import { getCatalog } from '@/lib/catalog'
+import { getSettings } from '@/lib/settings'
+import { money } from '@/lib/format'
+import { EmptyState, PageHeader, Section, StatCard } from '@/components/ui/misc'
+import { ButtonLink } from '@/components/ui/button'
+import { ContactButtons } from '@/components/site/contact'
+import { RequestList, type RequestRow } from '@/components/dashboard/request-list'
+
+export default async function ParentHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
+  const profile = await requireRole(['parent'])
+  const supabase = await createClient()
+  const [{ welcome }, catalog, { site, registration, pricing }, reqs, kids, favs, pays, lessonsToConfirm, openInvoices] = await Promise.all([
+    searchParams,
+    getCatalog(),
+    getSettings(),
+    supabase.from('tutoring_requests').select('id, reference, status, created_at, subject_ids, grade_id').eq('parent_id', profile.id).order('created_at', { ascending: false }).limit(5),
+    supabase.from('children').select('id', { count: 'exact', head: true }).eq('parent_id', profile.id),
+    supabase.from('favorites').select('tutor_id', { count: 'exact', head: true }).eq('parent_id', profile.id),
+    supabase.from('payments').select('status, purpose').eq('payer_id', profile.id),
+    supabase.from('lessons').select('id', { count: 'exact', head: true }).eq('status', 'logged').is('invoice_id', null),
+    supabase.from('parent_invoices').select('total, paid_amount').eq('status', 'issued'),
+  ])
+  const amountDue = (openInvoices.data ?? []).reduce((s, i) => s + Number(i.total) - Number(i.paid_amount), 0)
+  const requests = (reqs.data ?? []) as RequestRow[]
+  const subjects = new Map(catalog.subjects.map((s) => [s.id, s.name]))
+  const grades = new Map(catalog.grades.map((g) => [g.id, g.name]))
+  const feeDue =
+    registration.parent_fee_enabled &&
+    registration.parent_fee_amount > 0 &&
+    !(pays.data ?? []).some((p) => p.purpose === 'parent_registration' && p.status !== 'rejected')
+
+  return (
+    <>
+      <PageHeader
+        title={`Hello, ${profile.full_name.split(' ')[0]}`}
+        description="Track your tutoring requests and manage your family’s details."
+        actions={<ButtonLink href="/request"><Plus className="size-4" /> New request</ButtonLink>}
+      />
+
+      {welcome && (
+        <div className="mb-6 rounded-2xl border border-brand-200 bg-brand-50 p-5 text-brand-900">
+          <p className="font-semibold">Welcome! Your account is ready.</p>
+          <p className="mt-1 text-sm">
+            Add your children, save tutors you like, and send a request. If you sent requests before creating your account, our office will link them after confirming your phone number.
+          </p>
+        </div>
+      )}
+
+      {feeDue && (
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-gold-300 bg-gold-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold">Registration fee due: {money(registration.parent_fee_amount, pricing.currency)}</p>
+            <p className="text-sm text-muted">Pay by bank transfer or mobile money and upload your receipt.</p>
+          </div>
+          <ButtonLink href="/parent/payments" variant="gold">Pay now</ButtonLink>
+        </div>
+      )}
+
+      {((lessonsToConfirm.count ?? 0) > 0 || amountDue > 0) && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+          {(lessonsToConfirm.count ?? 0) > 0 && (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5">
+              <p className="font-semibold text-brand-900">{lessonsToConfirm.count} lessons to confirm</p>
+              <ButtonLink href="/parent/placements" size="sm">Review</ButtonLink>
+            </div>
+          )}
+          {amountDue > 0 && (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-gold-300 bg-gold-50 p-5">
+              <p className="font-semibold">Invoices due: {money(amountDue, pricing.currency)}</p>
+              <ButtonLink href="/parent/invoices" size="sm" variant="gold">Pay</ButtonLink>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Requests" value={requests.length} icon={ListChecks} href="/parent/requests" />
+        <StatCard label="Children" value={kids.count ?? 0} icon={Users} href="/parent/children" tone="blue" />
+        <StatCard label="Saved tutors" value={favs.count ?? 0} icon={Heart} href="/parent/favorites" tone="red" />
+        <StatCard label="Payments" value={(pays.data ?? []).length} icon={CreditCard} href="/parent/payments" tone="amber" />
+      </div>
+
+      <div className="mt-8 grid gap-6 xl:grid-cols-[1fr_340px]">
+        <Section title="Recent requests" actions={<ButtonLink href="/parent/requests" variant="ghost" size="sm">View all</ButtonLink>}>
+          {requests.length ? (
+            <RequestList rows={requests} hrefBase="/parent/requests" subjects={subjects} grades={grades} />
+          ) : (
+            <EmptyState icon={ListChecks} title="No requests yet" description="Tell us what your child needs and we will find the right tutor." action={<ButtonLink href="/request">Request a tutor</ButtonLink>} />
+          )}
+        </Section>
+        <Section title="Contact the agency" description="Final arrangements are always made with our office.">
+          <ContactButtons site={site} size="sm" className="flex-col [&>a]:w-full" />
+          <p className="mt-4 text-xs text-muted">{site.office_hours}</p>
+        </Section>
+      </div>
+    </>
+  )
+}

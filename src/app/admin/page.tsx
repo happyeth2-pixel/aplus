@@ -1,0 +1,87 @@
+import Link from 'next/link'
+import { CheckCircle2, Circle, ClipboardCheck, CreditCard, GraduationCap, Inbox, ListChecks, Plus, UserPlus, Users } from 'lucide-react'
+import { requireAdmin } from '@/lib/auth'
+import { createClient } from '@/lib/supabase/server'
+import { getCatalog } from '@/lib/catalog'
+import { getSettings } from '@/lib/settings'
+import { money } from '@/lib/format'
+import { EmptyState, PageHeader, Section, StatCard } from '@/components/ui/misc'
+import { ButtonLink } from '@/components/ui/button'
+import { RequestList, type RequestRow } from '@/components/dashboard/request-list'
+
+export default async function AdminHome() {
+  const profile = await requireAdmin()
+  const supabase = await createClient()
+  const [catalog, { site }, apps, newReqs, activeReqs, pays, msgs, tutors, parents, recent, methods, approvedSum] = await Promise.all([
+    getCatalog(),
+    getSettings(),
+    supabase.from('tutors').select('id', { count: 'exact', head: true }).eq('application_status', 'pending'),
+    supabase.from('tutoring_requests').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    supabase.from('placements').select('id', { count: 'exact', head: true }).in('status', ['trial', 'active']),
+    supabase.from('payments').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    supabase.from('tutors').select('id', { count: 'exact', head: true }).eq('application_status', 'approved').eq('is_published', true),
+    supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'parent'),
+    supabase.from('tutoring_requests').select('id, reference, status, created_at, subject_ids, grade_id, contact_name').in('status', ['new', 'contacted', 'reviewing']).order('created_at', { ascending: false }).limit(8),
+    supabase.from('payment_methods').select('id', { count: 'exact', head: true }).eq('is_active', true),
+    supabase.from('payments').select('amount').eq('status', 'approved').gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()),
+  ])
+  const monthTotal = (approvedSum.data ?? []).reduce((s, p) => s + Number(p.amount), 0)
+
+  const setup = [
+    { done: Boolean(site.phone), label: 'Add the office phone number', href: '/admin/settings' },
+    { done: Boolean(site.whatsapp || site.phone), label: 'Add a WhatsApp number', href: '/admin/settings' },
+    { done: (methods.count ?? 0) > 0, label: 'Add at least one payment method', href: '/admin/payment-methods' },
+    { done: (tutors.count ?? 0) > 0, label: 'Approve and publish your first tutor', href: '/admin/applications' },
+  ]
+  const setupDone = setup.every((s) => s.done)
+
+  return (
+    <>
+      <PageHeader
+        title={`Good day, ${profile.full_name.split(' ')[0]}`}
+        description="Here is what needs your attention."
+        actions={
+          <>
+            <ButtonLink href="/admin/requests/new" size="sm"><Plus className="size-4" /> Phone request</ButtonLink>
+            <ButtonLink href="/admin/users/new" size="sm" variant="secondary"><UserPlus className="size-4" /> New account</ButtonLink>
+          </>
+        }
+      />
+
+      {!setupDone && (
+        <Section title="Finish setting up" description="Complete these steps before announcing the website." className="mb-6 border-gold-200">
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {setup.map((s) => (
+              <li key={s.label}>
+                <Link href={s.href} className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm hover:bg-sand/50">
+                  {s.done ? <CheckCircle2 className="size-5 text-brand-600" /> : <Circle className="size-5 text-ink/25" />}
+                  <span className={s.done ? 'text-muted line-through' : 'font-medium'}>{s.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="New requests to call" value={newReqs.count ?? 0} icon={ListChecks} href="/admin/requests?status=new" tone="blue" />
+        <StatCard label="Applications to review" value={apps.count ?? 0} icon={ClipboardCheck} href="/admin/applications" tone="amber" />
+        <StatCard label="Payments to verify" value={pays.count ?? 0} icon={CreditCard} href="/admin/payments?status=pending" tone="amber" />
+        <StatCard label="Unread messages" value={msgs.count ?? 0} icon={Inbox} href="/admin/messages" tone="red" />
+        <StatCard label="Active placements" value={activeReqs.count ?? 0} icon={ListChecks} href="/admin/placements" />
+        <StatCard label="Published tutors" value={tutors.count ?? 0} icon={GraduationCap} href="/admin/tutors" />
+        <StatCard label="Parent accounts" value={parents.count ?? 0} icon={Users} href="/admin/parents" tone="blue" />
+        <StatCard label="Verified this month" value={money(monthTotal)} icon={CreditCard} href="/admin/payments?status=approved" />
+      </div>
+
+      <Section title="Open requests" description="New and in-progress requests, newest first." className="mt-8" actions={<ButtonLink href="/admin/requests" variant="ghost" size="sm">All requests</ButtonLink>}>
+        {(recent.data ?? []).length ? (
+          <RequestList rows={(recent.data ?? []) as RequestRow[]} hrefBase="/admin/requests" showContact subjects={new Map(catalog.subjects.map((s) => [s.id, s.name]))} grades={new Map(catalog.grades.map((g) => [g.id, g.name]))} />
+        ) : (
+          <EmptyState icon={ListChecks} title="All caught up" description="No open requests right now." />
+        )}
+      </Section>
+    </>
+  )
+}

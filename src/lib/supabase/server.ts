@@ -1,0 +1,29 @@
+import 'server-only'
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
+import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from '@/lib/env'
+
+/**
+ * Supabase client acting as the signed-in user (RLS applies).
+ * Use in Server Components, Server Actions and Route Handlers.
+ */
+export async function createClient() {
+  if (!isSupabaseConfigured) {
+    throw new Error('Supabase is not configured. Copy .env.example to .env.local and fill in your project keys.')
+  }
+  const cookieStore = await cookies()
+  return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll()
+      },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
+        } catch {
+          // Called from a Server Component: the proxy refreshes the session instead.
+        }
+      },
+    },
+  })
+}
