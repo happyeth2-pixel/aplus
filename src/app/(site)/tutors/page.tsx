@@ -16,12 +16,12 @@ type T = Dict['tutors']
 
 export const metadata: Metadata = {
   title: 'Find a verified home tutor',
-  description: 'Browse verified home tutors in Addis Ababa by subject, grade, area, experience and availability.',
+  description: 'Browse verified home tutors in Sheger City and Addis Ababa by subject, grade, area, experience and availability.',
 }
 
 export default async function TutorsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const filters = parseFilters(await searchParams)
-  const [rawCatalog, { pricing }, result, { locale, t: dict }] = await Promise.all([getCatalog(), getSettings(), searchTutors(filters), getDict()])
+  const [rawCatalog, { pricing, site }, result, { locale, t: dict }] = await Promise.all([getCatalog(), getSettings(), searchTutors(filters), getDict()])
   const t = dict.tutors
   const catalog = localizeCatalog(rawCatalog, locale)
   const active = activeFilterCount(filters)
@@ -95,7 +95,7 @@ export default async function TutorsPage({ searchParams }: { searchParams: Promi
               <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
                 {result.tutors.map((tu, i) => (
                   <div key={tu.id} className="min-w-0 animate-fade-up" style={{ animationDelay: `${(i % 9) * 70}ms` }}>
-                    <TutorCard tutor={localizeTutor(tu, catalog, locale)} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={dict.card} index={i} />
+                    <TutorCard tutor={localizeTutor(tu, catalog, locale)} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={dict.card} index={i} office={{ phone: site.phone, whatsapp: site.whatsapp, name: site.name }} />
                   </div>
                 ))}
               </div>

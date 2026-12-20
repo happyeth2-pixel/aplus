@@ -1,10 +1,10 @@
-import { CreditCard, Heart, ListChecks, Plus, Users } from 'lucide-react'
+import { CalendarCheck, CreditCard, Heart, ListChecks, Plus, ReceiptText, Search, Users } from 'lucide-react'
 import { requireRole } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { getCatalog } from '@/lib/catalog'
 import { getSettings } from '@/lib/settings'
 import { money } from '@/lib/format'
-import { EmptyState, PageHeader, Section, StatCard } from '@/components/ui/misc'
+import { DashHero, EmptyState, QuickTiles, Section, StatCard } from '@/components/ui/misc'
 import { ButtonLink } from '@/components/ui/button'
 import { ContactButtons } from '@/components/site/contact'
 import { RequestList, type RequestRow } from '@/components/dashboard/request-list'
@@ -38,10 +38,26 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader
-        title={`Hello, ${profile.full_name.split(' ')[0]}`}
-        description="Track your tutoring requests and manage your family’s details."
-        actions={<ButtonLink href="/request"><Plus className="size-4" /> New request</ButtonLink>}
+      <DashHero
+        greeting={site.name}
+        title={`Hello, ${profile.full_name.split(' ')[0]} 👋`}
+        subtitle="Your requests, tutors, lessons and invoices, all in one place."
+        actions={
+          <>
+            <ButtonLink href="/request" size="sm" variant="gold"><Plus className="size-4" /> New request</ButtonLink>
+            <ButtonLink href="/tutors" size="sm" variant="secondary"><Search className="size-4" /> Browse tutors</ButtonLink>
+          </>
+        }
+      />
+
+      <QuickTiles
+        items={[
+          { href: '/parent/requests', label: 'My requests', icon: ListChecks },
+          { href: '/parent/placements', label: 'Tutors & lessons', icon: CalendarCheck, badge: lessonsToConfirm.count ?? 0 },
+          { href: '/parent/invoices', label: 'Invoices', icon: ReceiptText, badge: (openInvoices.data ?? []).length },
+          { href: '/parent/children', label: 'Children', icon: Users },
+          { href: '/parent/favorites', label: 'Saved tutors', icon: Heart },
+        ]}
       />
 
       {welcome && (
@@ -80,7 +96,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Requests" value={requests.length} icon={ListChecks} href="/parent/requests" />
         <StatCard label="Children" value={kids.count ?? 0} icon={Users} href="/parent/children" tone="blue" />
         <StatCard label="Saved tutors" value={favs.count ?? 0} icon={Heart} href="/parent/favorites" tone="red" />

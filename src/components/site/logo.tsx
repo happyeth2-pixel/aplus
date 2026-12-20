@@ -5,13 +5,13 @@ import mark from '../../../public/brand/mark.png'
 import markLight from '../../../public/brand/mark-light.png'
 
 /** The house-and-A+ mark cut from the brand logo (transparent PNG). */
-export function LogoMark({ className, light = false }: { className?: string; light?: boolean }) {
+export function LogoMark({ className, light = false, priority = true }: { className?: string; light?: boolean; priority?: boolean }) {
   return (
     <Image
       src={light ? markLight : mark}
       alt=""
       aria-hidden
-      priority
+      priority={priority}
       sizes="48px"
       className={cn('h-9 w-auto', className)}
     />

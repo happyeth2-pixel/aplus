@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getImageProps } from 'next/image'
-import { ArrowDown, ArrowRight, BadgeCheck, GraduationCap } from 'lucide-react'
+import { ArrowDown, ArrowRight, BadgeCheck, GraduationCap, School } from 'lucide-react'
 import { DEFAULT_SETTINGS, getSettings } from '@/lib/settings'
 import { getDict, localizeCatalog, localizeTutor } from '@/lib/i18n/server'
 import { getCatalog } from '@/lib/catalog'
@@ -77,7 +77,27 @@ export default async function HomePage() {
       {/* ───────── Choose your tutor ───────── */}
       <section id="choose" className="container-page scroll-mt-20 py-14 sm:py-20">
         <h2 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl" data-reveal>{fx.chooseTitle}</h2>
-        <TutorPicker tutors={tutors} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={fx} card={t.card} requestLabel={t.common.requestTutor} />
+        <TutorPicker tutors={tutors} showRate={pricing.show_tutor_rates} currency={pricing.currency} t={fx} card={t.card} requestLabel={t.common.requestTutor} office={{ phone: site.phone, whatsapp: site.whatsapp, name: site.name }} />
+
+        {/* Schools: we act as their recruiting agent too */}
+        <Link
+          href="/schools"
+          data-reveal
+          className="group relative mt-12 flex items-center gap-4 overflow-hidden rounded-[2rem] bg-brand-800 p-5 text-white shadow-lift sm:p-7"
+        >
+          <span className="absolute -top-10 -right-10 size-40 rounded-full bg-gold-500/30 blur-2xl transition-transform duration-700 group-hover:scale-150" aria-hidden />
+          <span className="absolute -bottom-12 left-1/3 size-32 rounded-full bg-c3/30 blur-2xl" aria-hidden />
+          <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-gold-500 to-sun shadow-lg sm:size-16">
+            <School className="size-7 sm:size-8" />
+          </span>
+          <span className="relative min-w-0 flex-1">
+            <span className="block font-display text-xl font-bold sm:text-2xl">{t.schools.bandTitle}</span>
+            <span className="block text-sm text-white/70 sm:text-base">{t.schools.bandText}</span>
+          </span>
+          <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white text-brand-800 transition group-hover:translate-x-1">
+            <ArrowRight className="size-5" />
+          </span>
+        </Link>
       </section>
 
       {/* ───────── Marquee → rift ───────── */}

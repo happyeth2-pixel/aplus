@@ -15,7 +15,7 @@ export default async function AboutPage() {
       <section className="container-page grid gap-12 py-16 lg:grid-cols-2">
         <div className="prose-plain space-y-4 text-lg leading-relaxed text-ink/85">
           <p>
-            Finding a good home tutor in Addis Ababa usually means asking around and hoping for the best. Parents rarely know whether a tutor’s
+            Finding a good home tutor in Sheger City and Addis Ababa usually means asking around and hoping for the best. Parents rarely know whether a tutor’s
             qualifications are real, and there is nobody to call when lessons stop or results don’t improve.
           </p>
           <p>

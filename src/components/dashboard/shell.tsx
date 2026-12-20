@@ -7,7 +7,7 @@ import { timeAgo } from '@/lib/format'
 import { Avatar } from '@/components/ui/misc'
 import { LogoMark } from '@/components/site/logo'
 import type { Notification, Profile } from '@/lib/types'
-import { SidebarNav, type NavItem } from './nav'
+import { MenuButton, SidebarNav, type NavItem } from './nav'
 
 const ROLE_LABEL = { super_admin: 'Super admin', admin: 'Administrator', tutor: 'Tutor', parent: 'Parent' } as const
 
@@ -52,11 +52,15 @@ export async function DashboardShell({
   )
 
   return (
-    <div className="min-h-dvh bg-[#faf8f3]">
+    <div className="min-h-dvh bg-[#f7f4ee] bg-[radial-gradient(60rem_30rem_at_100%_-10%,rgb(242_107_58/0.10),transparent_60%),radial-gradient(50rem_30rem_at_0%_0%,rgb(47_110_170/0.10),transparent_60%),radial-gradient(40rem_30rem_at_50%_110%,rgb(16_181_160/0.08),transparent_60%)] bg-fixed">
+      {/* Sidebar, phone tab bar and full menu live here, outside the sticky header. */}
+      <SidebarNav items={nav} header={header} footer={footer} />
       <div className="lg:pl-64">
-        <header className="no-print sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink/8 bg-[#faf8f3]/90 backdrop-blur px-4 sm:px-6 lg:px-8">
-          {/* Desktop sidebar is fixed-positioned; the mobile menu button renders here. */}
-          <SidebarNav items={nav} header={header} footer={footer} />
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-ink/6 bg-[#f7f4ee] px-3 sm:gap-3 sm:px-6 lg:px-8">
+          <MenuButton />
+          <Link href="/" className="ml-1 flex items-center gap-2 lg:hidden" aria-label={`${siteName} website`}>
+            <LogoMark className="h-8" />
+          </Link>
           <div className="flex-1" />
           <details className="group relative">
             <summary className="relative grid size-10 cursor-pointer list-none place-items-center rounded-full hover:bg-ink/5" aria-label={`Notifications${unread ? ` (${unread} unread)` : ''}`}>
@@ -90,14 +94,14 @@ export async function DashboardShell({
             </div>
           </details>
           <div className="flex items-center gap-3">
-            <Avatar name={profile.full_name} size={36} />
+            <Avatar name={profile.full_name} size={36} className="ring-2 ring-gold-400 ring-offset-2 ring-offset-[#f7f4ee]" />
             <div className="hidden text-sm leading-tight sm:block">
               <p className="font-semibold">{profile.full_name}</p>
               <p className="text-xs text-muted">{ROLE_LABEL[profile.role]}</p>
             </div>
           </div>
         </header>
-        <main id="main" className="px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+        <main id="main" className="px-4 pt-6 pb-32 sm:px-6 sm:pt-8 lg:px-8 lg:pb-12">{children}</main>
       </div>
     </div>
   )

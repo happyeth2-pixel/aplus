@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { site } = await getSettings()
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: `${site.name} — Verified home tutors in Addis Ababa`, template: `%s · ${site.name}` },
+    title: { default: `${site.name} — Verified home tutors in Sheger City & Addis Ababa`, template: `%s · ${site.name}` },
     description: `${site.tagline}. Interviewed, ID-checked tutors for KG to Grade 12 and national exam preparation, matched to your child and supported by our office.`,
     openGraph: { type: 'website', siteName: site.name, locale: 'en_ET' },
     robots: { index: true, follow: true },
@@ -32,7 +32,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale()
   return (
-    <html lang={locale} suppressHydrationWarning className={`${jakarta.variable} ${bricolage.variable} ${ethiopic.variable}`}>
+    <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth" className={`${jakarta.variable} ${bricolage.variable} ${ethiopic.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>

@@ -1,22 +1,22 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Phone } from 'lucide-react'
+import { ArrowLeft, Phone, School } from 'lucide-react'
 import { requireAdmin } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { getBusinessSettings } from '@/lib/settings'
 import { getCatalog, nameById } from '@/lib/catalog'
-import { availabilityLabel } from '@/lib/constants'
-import { formatDate } from '@/lib/format'
+import { CHARGE_KINDS, CHARGE_STATUSES, availabilityLabel, engagementLabel } from '@/lib/constants'
+import { formatDate, money } from '@/lib/format'
 import { formatPhone, telLink, whatsappLink } from '@/lib/phone'
-import { DefinitionList, PageHeader, Section } from '@/components/ui/misc'
+import { Badge, DefinitionList, PageHeader, Section } from '@/components/ui/misc'
 import { RequestStatusBadge } from '@/components/dashboard/request-list'
 import { Timeline, type TimelineEvent } from '@/components/dashboard/timeline'
 import { RequestUpdateForm, type TutorOption } from '@/components/dashboard/admin-forms'
 import { AdminNotes } from '@/components/dashboard/admin-notes'
-import { PlacementCreateForm } from '@/components/dashboard/billing-forms'
+import { PlacementCreateForm, TutorChargeForm } from '@/components/dashboard/billing-forms'
 import { PlacementBadge } from '@/components/dashboard/billing-ui'
 import { WhatsAppIcon } from '@/components/site/contact'
-import type { TutoringRequest } from '@/lib/types'
+import type { TutorCharge, TutoringRequest } from '@/lib/types'
 
 export default async function AdminRequestPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -25,7 +25,9 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
   const { data } = await supabase.from('tutoring_requests').select('*').eq('id', id).maybeSingle()
   if (!data) notFound()
   const r = data as TutoringRequest
-  const [catalog, { data: events }, { data: tutorRows }, parentRes, { data: placements }, business] = await Promise.all([
+  const isSchool = r.client_type === 'school'
+  const gradeIds = r.grade_ids?.length ? r.grade_ids : r.grade_id ? [r.grade_id] : []
+  const [catalog, { data: events }, { data: tutorRows }, parentRes, { data: placements }, business, { data: chargeRows }] = await Promise.all([
     getCatalog(),
     supabase.from('request_events').select('*').eq('request_id', id).order('created_at'),
     supabase
@@ -35,7 +37,9 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
     r.parent_id ? supabase.from('profiles').select('full_name, phone, phone_verified').eq('id', r.parent_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('placements').select('id, reference, status').eq('request_id', id).order('created_at', { ascending: false }),
     getBusinessSettings(),
+    isSchool ? supabase.from('tutor_charges').select('*').eq('request_id', id).order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
   ])
+  const charges = (chargeRows ?? []) as TutorCharge[]
   const openPlacement = (placements ?? []).find((p) => p.status !== 'ended')
 
   // Rank approved, active tutors by how well they match this request.
@@ -54,7 +58,7 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
     .filter((t) => t.profiles?.status === 'active' || t.id === r.assigned_tutor_id)
     .map((t) => {
       const subj = t.tutor_subjects.filter((s) => r.subject_ids.includes(s.subject_id)).length
-      const grade = r.grade_id && t.tutor_grades.some((g) => g.grade_id === r.grade_id)
+      const grade = gradeIds.length > 0 && t.tutor_grades.some((g) => gradeIds.includes(g.grade_id))
       const area = r.location_id && t.tutor_locations.some((l) => l.location_id === r.location_id)
       const gender = !r.gender_preference || t.gender === r.gender_preference
       const score = subj * 3 + (grade ? 3 : 0) + (area ? 2 : 0) + (gender ? 1 : -5)
@@ -64,7 +68,16 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
     .sort((a, b) => b.score - a.score)
 
   const assigned = options.find((o) => o.id === r.assigned_tutor_id)
-  const preferred = r.preferred_tutor_id ? options.find((o) => o.id === r.preferred_tutor_id) : null
+  const preferredIds = r.preferred_tutor_ids?.length ? r.preferred_tutor_ids : r.preferred_tutor_id ? [r.preferred_tutor_id] : []
+  const preferredList = preferredIds.map((pid) => options.find((o) => o.id === pid)).filter(Boolean) as TutorOption[]
+  const preferredLinks = preferredList.length
+    ? preferredList.map((p, i) => (
+        <span key={p.id}>
+          {i > 0 && ', '}
+          <Link href={`/admin/tutors/${p.id}`} className="text-brand-700 hover:underline">{p.label}</Link>
+        </span>
+      ))
+    : '—'
 
   return (
     <>
@@ -73,29 +86,45 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="space-y-6">
-          <Section title="Contact">
+          <Section title={isSchool ? 'School' : 'Contact'} className={isSchool ? 'ring-2 ring-gold-300' : undefined}>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-lg font-semibold">{r.contact_name}</p>
+                {isSchool && (
+                  <p className="mb-1 flex items-center gap-2 text-xl font-bold">
+                    <span className="grid size-9 place-items-center rounded-xl bg-gold-500 text-white"><School className="size-5" /></span>
+                    {r.school_name}
+                  </p>
+                )}
+                <p className="text-lg font-semibold">{r.contact_name}{r.contact_role ? <span className="font-normal text-muted"> · {r.contact_role}</span> : null}</p>
                 <p className="text-muted">{formatPhone(r.contact_phone)}</p>
                 {r.parent_id ? (
                   <Link href={`/admin/parents/${r.parent_id}`} className="text-sm font-medium text-brand-700 hover:underline">
                     Parent account{parentRes.data && !parentRes.data.phone_verified ? ' (phone not verified)' : ''} →
                   </Link>
                 ) : (
-                  <p className="text-sm text-muted">Guest request (no account)</p>
+                  <p className="text-sm text-muted">{isSchool ? 'School request (no account)' : 'Guest request (no account)'}</p>
                 )}
               </div>
               <div className="flex gap-2">
                 <a href={telLink(r.contact_phone)!} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"><Phone className="size-4" /> Call</a>
-                <a href={whatsappLink(r.contact_phone, `Hello ${r.contact_name}, this is the tutoring agency about your request ${r.reference}.`)!} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25D366] px-4 text-sm font-semibold text-white"><WhatsAppIcon className="size-4" /> WhatsApp</a>
+                <a href={whatsappLink(r.contact_phone, `Hello ${r.contact_name}, this is the tutoring agency about your ${isSchool ? 'teacher' : ''} request ${r.reference}.`)!} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25D366] px-4 text-sm font-semibold text-white"><WhatsAppIcon className="size-4" /> WhatsApp</a>
               </div>
             </div>
           </Section>
 
           <Section title="Requirements">
             <DefinitionList
-              items={[
+              items={isSchool ? [
+                ['Teachers needed', r.teachers_needed ?? 1],
+                ['Type of job', engagementLabel(r.engagement)],
+                ['Subjects', r.subject_ids.map((sid) => nameById(catalog.subjects, sid)).join(', ') || '—'],
+                ['Grades', gradeIds.map((g) => nameById(catalog.grades, g)).join(', ') || '—'],
+                ['Area', `${nameById(catalog.locations, r.location_id)}${r.area_detail ? ` — ${r.area_detail}` : ''}`],
+                ['Teacher gender', r.gender_preference ?? 'No preference'],
+                ['Salary offered', r.budget_note ?? '—'],
+                ['Teachers they picked', <span key="pl">{preferredLinks}</span>],
+                ['Notes', r.notes ?? '—'],
+              ] : [
                 ['Student', r.student_name ?? '—'],
                 ['Grade', nameById(catalog.grades, r.grade_id)],
                 ['Subjects', r.subject_ids.map((sid) => nameById(catalog.subjects, sid)).join(', ') || '—'],
@@ -105,7 +134,7 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
                 ['Tutor gender', r.gender_preference ?? 'No preference'],
                 ['Trial lesson', r.wants_trial ? 'Yes' : 'No'],
                 ['Budget', r.budget_note ?? '—'],
-                ['Asked for tutor', preferred ? <Link key="p" href={`/admin/tutors/${preferred.id}`} className="text-brand-700 hover:underline">{preferred.label}</Link> : '—'],
+                ['Asked for tutor', <span key="p">{preferredLinks}</span>],
                 ['Notes', r.notes ?? '—'],
               ]}
             />
@@ -153,6 +182,26 @@ export default async function AdminRequestPage({ params }: { params: Promise<{ i
               />
             )}
           </Section>
+          {isSchool && (
+            <Section title="Tutor fee" description="Teachers placed at a school pay A Plus a placement fee. Issue it here once the school hires them.">
+              {charges.length > 0 && (
+                <ul className="mb-4 space-y-2">
+                  {charges.map((c) => (
+                    <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
+                      <span className="min-w-0 truncate"><span className="font-mono font-semibold">{c.reference}</span> · {CHARGE_KINDS[c.kind]} · {money(c.amount)}</span>
+                      <Badge tone={CHARGE_STATUSES[c.status].tone}>{CHARGE_STATUSES[c.status].label}</Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <TutorChargeForm
+                tutors={options.map((o) => ({ id: o.id, label: o.label }))}
+                defaultTutorId={r.assigned_tutor_id}
+                requestId={r.id}
+                defaultDescription={`Placement at ${r.school_name ?? 'school'} (${r.reference})`}
+              />
+            </Section>
+          )}
           <AdminNotes entity="request" entityId={r.id} />
         </aside>
       </div>

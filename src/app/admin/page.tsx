@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import { CheckCircle2, Circle, ClipboardCheck, CreditCard, GraduationCap, Inbox, ListChecks, Plus, UserPlus, Users } from 'lucide-react'
+import { CheckCircle2, Circle, ClipboardCheck, Coins, CreditCard, GraduationCap, Inbox, ListChecks, Phone, Plus, School, UserPlus, Users } from 'lucide-react'
 import { requireAdmin } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { getCatalog } from '@/lib/catalog'
 import { getSettings } from '@/lib/settings'
 import { money } from '@/lib/format'
-import { EmptyState, PageHeader, Section, StatCard } from '@/components/ui/misc'
+import { DashHero, EmptyState, QuickTiles, Section, StatCard } from '@/components/ui/misc'
 import { ButtonLink } from '@/components/ui/button'
 import { RequestList, type RequestRow } from '@/components/dashboard/request-list'
 import { AreaChart, BarChart, ChartCard, Donut, RankBars, SERIES, bucketByMonth, lastMonths } from '@/components/dashboard/charts'
@@ -15,7 +15,7 @@ export default async function AdminHome() {
   const supabase = await createClient()
   const months = lastMonths(6)
   const since = months[0].start.toISOString()
-  const [catalog, { site }, apps, newReqs, activeReqs, pays, msgs, tutors, parents, recent, methods, approvedSum] = await Promise.all([
+  const [catalog, { site }, apps, newReqs, activeReqs, pays, msgs, tutors, parents, recent, methods, approvedSum, schoolReqs] = await Promise.all([
     getCatalog(),
     getSettings(),
     supabase.from('tutors').select('id', { count: 'exact', head: true }).eq('application_status', 'pending'),
@@ -28,6 +28,7 @@ export default async function AdminHome() {
     supabase.from('tutoring_requests').select('id, reference, status, created_at, subject_ids, grade_id, contact_name').in('status', ['new', 'contacted', 'reviewing']).order('created_at', { ascending: false }).limit(8),
     supabase.from('payment_methods').select('id', { count: 'exact', head: true }).eq('is_active', true),
     supabase.from('payments').select('amount').eq('status', 'approved').gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()),
+    supabase.from('tutoring_requests').select('id', { count: 'exact', head: true }).eq('status', 'new').eq('client_type', 'school'),
   ])
   const [{ data: payRows }, { data: reqRows }] = await Promise.all([
     supabase.from('payments').select('amount, created_at').eq('status', 'approved').gte('created_at', since),
@@ -56,18 +57,32 @@ export default async function AdminHome() {
     { done: (tutors.count ?? 0) > 0, label: 'Approve and publish your first tutor', href: '/admin/applications' },
   ]
   const setupDone = setup.every((s) => s.done)
+  const hour = (new Date().getUTCHours() + 3) % 24 // Addis Ababa
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const todo = (newReqs.count ?? 0) + (apps.count ?? 0) + (pays.count ?? 0)
 
   return (
     <>
-      <PageHeader
-        title={`Good day, ${profile.full_name.split(' ')[0]}`}
-        description="Here is what needs your attention."
+      <DashHero
+        greeting={`${greeting} · ${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Addis_Ababa' })}`}
+        title={`Hi ${profile.full_name.split(' ')[0]} 👋`}
+        subtitle={todo ? `${todo} thing${todo > 1 ? 's' : ''} need${todo > 1 ? '' : 's'} you today.` : 'All caught up. Nice work.'}
         actions={
           <>
-            <ButtonLink href="/admin/requests/new" size="sm"><Plus className="size-4" /> Phone request</ButtonLink>
+            <ButtonLink href="/admin/requests/new" size="sm" variant="gold"><Plus className="size-4" /> Phone request</ButtonLink>
             <ButtonLink href="/admin/users/new" size="sm" variant="secondary"><UserPlus className="size-4" /> New account</ButtonLink>
           </>
         }
+      />
+
+      <QuickTiles
+        items={[
+          { href: '/admin/requests?status=new', label: 'Call new requests', icon: Phone, badge: newReqs.count ?? 0 },
+          { href: '/admin/requests?type=school', label: 'School requests', icon: School, badge: schoolReqs.count ?? 0 },
+          { href: '/admin/payments?status=pending', label: 'Verify payments', icon: CreditCard, badge: pays.count ?? 0 },
+          { href: '/admin/applications', label: 'Review tutors', icon: ClipboardCheck, badge: apps.count ?? 0 },
+          { href: '/admin/fees', label: 'Tutor fees', icon: Coins },
+        ]}
       />
 
       {!setupDone && (
@@ -85,7 +100,7 @@ export default async function AdminHome() {
         </Section>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="New requests to call" value={newReqs.count ?? 0} icon={ListChecks} href="/admin/requests?status=new" tone="blue" />
         <StatCard label="Applications to review" value={apps.count ?? 0} icon={ClipboardCheck} href="/admin/applications" tone="amber" />
         <StatCard label="Payments to verify" value={pays.count ?? 0} icon={CreditCard} href="/admin/payments?status=pending" tone="amber" />

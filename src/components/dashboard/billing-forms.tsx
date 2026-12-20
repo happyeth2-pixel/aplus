@@ -6,12 +6,13 @@ import {
   createPlacement,
   generateInvoice,
   issuePlacementFee,
+  issueTutorCharge,
   logLesson,
   recordInvoicePayment,
   updatePlacement,
 } from '@/app/actions/billing'
 import { ActionForm, SelectField, SubmitButton, TextArea, TextField, Toggle } from '@/components/ui/form'
-import { PLACEMENT_STATUSES, PAYOUT_METHODS, periodLabel } from '@/lib/constants'
+import { CHARGE_KINDS, PLACEMENT_STATUSES, PAYOUT_METHODS, periodLabel } from '@/lib/constants'
 import { money } from '@/lib/format'
 import type { PaymentMethod } from '@/lib/types'
 
@@ -265,6 +266,36 @@ export function LessonLogForm({ placementId, minDate, today, allowTrial }: { pla
         </label>
       )}
       <SubmitButton className="w-full">Log lesson</SubmitButton>
+    </ActionForm>
+  )
+}
+
+/** Issue a fee that a tutor pays the agency (e.g. for a school placement). */
+export function TutorChargeForm({
+  tutors,
+  defaultTutorId,
+  requestId,
+  defaultKind = 'school_placement',
+  defaultDescription = '',
+}: {
+  tutors: { id: string; label: string }[]
+  defaultTutorId?: string | null
+  requestId?: string
+  defaultKind?: string
+  defaultDescription?: string
+}) {
+  return (
+    <ActionForm action={issueTutorCharge} className="space-y-4" resetOnSuccess>
+      {requestId && <input type="hidden" name="request_id" value={requestId} />}
+      <SelectField label="Tutor" name="tutor_id" required placeholder="Choose a tutor" defaultValue={defaultTutorId ?? ''} options={tutors.map((t) => ({ value: t.id, label: t.label }))} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SelectField label="Fee type" name="kind" defaultValue={defaultKind} options={Object.entries(CHARGE_KINDS).map(([value, label]) => ({ value, label }))} />
+        <TextField label="Amount (ETB)" name="amount" type="number" min={1} step="0.01" required inputMode="decimal" />
+      </div>
+      <TextField label="What it is for" name="description" required defaultValue={defaultDescription} placeholder="e.g. Placement at Burayu Academy (agreed fee)" maxLength={300} />
+      <TextField label="Due date (optional)" name="due_date" type="date" />
+      <SubmitButton variant="gold" className="w-full" pendingText="Issuing…">Issue fee to tutor</SubmitButton>
+      <p className="text-xs text-muted">The tutor is notified and pays from their dashboard with a screenshot. You verify it under Payments.</p>
     </ActionForm>
   )
 }

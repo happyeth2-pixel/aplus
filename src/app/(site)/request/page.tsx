@@ -68,9 +68,9 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
             </div>
           )}
 
-          <div className="card mt-8 p-6 sm:p-8">
+          <div className="mt-8 rounded-[2rem] bg-gradient-to-br from-gold-50 via-[#fbf8f1] to-c3/10 p-3 ring-1 ring-ink/5 sm:p-5">
             {guestBlocked ? (
-              <div className="text-center">
+              <div className="rounded-3xl bg-white p-6 text-center">
                 <p className="text-muted">{t.loginFirst}</p>
                 <div className="mt-4 flex justify-center gap-4 text-sm font-semibold">
                   <Link href="/login?next=/request" className="text-brand-700 underline">{dict.common.login}</Link>

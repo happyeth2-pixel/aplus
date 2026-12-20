@@ -125,8 +125,29 @@ export interface TutoringRequest {
   assigned_tutor_id: string | null
   status_note: string | null
   source: string
+  client_type: 'family' | 'school'
+  school_name: string | null
+  contact_role: string | null
+  teachers_needed: number | null
+  engagement: string | null
+  grade_ids: number[]
+  preferred_tutor_ids: string[]
   created_at: string
   updated_at: string
+}
+
+export interface TutorCharge {
+  id: string
+  reference: string
+  tutor_id: string
+  kind: string
+  description: string
+  amount: number
+  paid_amount: number
+  status: 'open' | 'paid' | 'cancelled'
+  request_id: string | null
+  due_date: string | null
+  created_at: string
 }
 
 export interface PaymentMethod {

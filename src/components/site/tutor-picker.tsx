@@ -2,11 +2,11 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { ArrowRight, ArrowDownWideNarrow, Sparkles, UserRound, Users } from 'lucide-react'
+import { ArrowRight, ArrowDownWideNarrow, Check, Plus, Sparkles, UserRound, Users } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { PublicTutor } from '@/lib/types'
 import type { Dict } from '@/lib/i18n/dictionaries'
-import { TutorCard } from './tutor-card'
+import { TutorCard, type OfficeContact } from './tutor-card'
 
 type Gender = 'all' | 'female' | 'male'
 
@@ -21,6 +21,10 @@ export function TutorPicker({
   t,
   card,
   requestLabel,
+  office,
+  select,
+  limit = 9,
+  showSeeAll = true,
 }: {
   tutors: PublicTutor[]
   showRate: boolean
@@ -28,6 +32,11 @@ export function TutorPicker({
   t: Dict['fx']
   card: Dict['card']
   requestLabel: string
+  office?: OfficeContact | null
+  /** Selection mode (schools): each card gets an Add / Added toggle instead of the contact buttons. */
+  select?: { selected: string[]; onToggle: (slug: string) => void; addLabel: string; addedLabel: string }
+  limit?: number
+  showSeeAll?: boolean
 }) {
   const [gender, setGender] = useState<Gender>('all')
   const [subject, setSubject] = useState<string | null>(null)
@@ -108,22 +117,47 @@ export function TutorPicker({
         <p className="mt-10 rounded-3xl bg-white p-8 text-center font-semibold text-muted ring-1 ring-ink/8">{t.noMatch}</p>
       ) : (
         <div key={key} className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {list.slice(0, 9).map((tu, i) => (
-            <div key={tu.id} className="min-w-0 animate-fade-up" style={{ animationDelay: `${i * 70}ms` }}>
-              <TutorCard tutor={tu} showRate={showRate} currency={currency} t={card} index={i} />
-            </div>
-          ))}
+          {list.slice(0, limit).map((tu, i) => {
+            const on = select?.selected.includes(tu.slug) ?? false
+            return (
+              <div key={tu.id} className="min-w-0 animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}>
+                <TutorCard
+                  tutor={tu}
+                  showRate={showRate}
+                  currency={currency}
+                  t={card}
+                  index={i}
+                  office={office}
+                  action={
+                    select ? (
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => select.onToggle(tu.slug)}
+                        className={cn(
+                          'inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold transition active:scale-95',
+                          on ? 'bg-c3 text-white' : 'bg-gold-500 text-white hover:bg-gold-400',
+                        )}
+                      >
+                        {on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />} {on ? select.addedLabel : select.addLabel}
+                      </button>
+                    ) : undefined
+                  }
+                />
+              </div>
+            )
+          })}
         </div>
       )}
 
-      <div className="mt-10 flex justify-center">
+      {showSeeAll && <div className="mt-10 flex justify-center">
         <Link
           href={gender === 'all' ? '/tutors' : `/tutors?gender=${gender}`}
           className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-brand-700 ring-1 ring-ink/10 transition hover:ring-brand-300"
         >
           {t.seeAll} <ArrowRight className="size-4 transition group-hover:translate-x-1" />
         </Link>
-      </div>
+      </div>}
     </div>
   )
 }

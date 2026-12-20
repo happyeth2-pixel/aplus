@@ -37,7 +37,6 @@ export async function submitRequest(_: ActionState, form: FormData): Promise<Act
   if (contactName.length < 2) fieldErrors.contact_name = 'Enter your name'
   if (!phone) fieldErrors.contact_phone = 'Enter a valid Ethiopian phone number'
   if (!gradeId) fieldErrors.grade_id = 'Choose a grade'
-  if (!locationId) fieldErrors.location_id = 'Choose your area'
   if (subjectIds.length === 0) fieldErrors.subject_ids = 'Choose at least one subject'
   if (sessions !== null && (sessions < 1 || sessions > 7)) fieldErrors.sessions_per_week = 'Between 1 and 7'
   if (Object.keys(fieldErrors).length) return { error: 'Please complete the highlighted fields.', fieldErrors }
@@ -54,7 +53,8 @@ export async function submitRequest(_: ActionState, form: FormData): Promise<Act
     contact_name: contactName.slice(0, 120),
     contact_phone: phone!,
     location_id: locationId,
-    area_detail: optStr(form, 'area_detail')?.slice(0, 200) ?? null,
+    // Area is optional: a picked area sets location_id; anything typed that isn't in the list is kept as text.
+    area_detail: locationId ? null : (optStr(form, 'area_text') ?? optStr(form, 'area_detail'))?.slice(0, 200) ?? null,
     grade_id: gradeId,
     subject_ids: subjectIds,
     student_name: optStr(form, 'student_name')?.slice(0, 120) ?? null,
@@ -105,6 +105,75 @@ export async function submitRequest(_: ActionState, form: FormData): Promise<Act
     reference = data.reference
   }
   redirect(`/request/success?ref=${encodeURIComponent(reference)}`)
+}
+
+/**
+ * A school asks the agency to find teachers. Schools don't need an account:
+ * the request is validated, rate-limited per phone and inserted server-side.
+ */
+export async function submitSchoolRequest(_: ActionState, form: FormData): Promise<ActionState> {
+  if (str(form, 'website')) return { error: 'Something went wrong.' } // honeypot
+  const schoolName = str(form, 'school_name')
+  const contactName = str(form, 'contact_name')
+  const phone = normalizePhone(str(form, 'contact_phone'))
+  const subjectIds = nums(form, 'subject_ids').slice(0, 15)
+  const gradeIds = nums(form, 'grade_ids').slice(0, 20)
+  const teachers = Number(str(form, 'teachers_needed')) || 1
+  const engagement = str(form, 'engagement')
+  const gender = str(form, 'gender_preference')
+  const locationId = Number(str(form, 'location_id')) || null
+
+  const fieldErrors: Record<string, string> = {}
+  if (schoolName.length < 2) fieldErrors.school_name = 'Enter the school name'
+  if (contactName.length < 2) fieldErrors.contact_name = 'Enter your name'
+  if (!phone) fieldErrors.contact_phone = 'Enter a valid Ethiopian phone number'
+  if (subjectIds.length === 0) fieldErrors.subject_ids = 'Choose at least one subject'
+  if (teachers < 1 || teachers > 100) fieldErrors.teachers_needed = 'Between 1 and 100'
+  if (Object.keys(fieldErrors).length) return { error: 'Please complete the highlighted fields.', fieldErrors }
+
+  const admin = createAdminClient()
+  // Teachers the school liked: keep only real, published tutors.
+  const wanted = strs(form, 'tutor_slugs').slice(0, 12)
+  let preferred: string[] = []
+  if (wanted.length) {
+    const { data } = await admin.from('public_tutors').select('id').in('slug', wanted)
+    preferred = (data ?? []).map((r) => r.id as string)
+  }
+
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+  const { count } = await admin.from('tutoring_requests').select('id', { count: 'exact', head: true }).eq('contact_phone', phone!).gte('created_at', since)
+  if ((count ?? 0) >= 5) return { error: 'We already received several requests from this number today. Our team will call you.' }
+
+  const profile = await getCurrentProfile()
+  const { data, error } = await admin
+    .from('tutoring_requests')
+    .insert({
+      client_type: 'school',
+      school_name: schoolName.slice(0, 160),
+      contact_name: contactName.slice(0, 120),
+      contact_role: optStr(form, 'contact_role')?.slice(0, 80) ?? null,
+      contact_phone: phone!,
+      parent_id: profile?.role === 'parent' ? profile.id : null,
+      location_id: locationId,
+      area_detail: locationId ? null : optStr(form, 'area_text')?.slice(0, 200) ?? null,
+      subject_ids: subjectIds,
+      grade_ids: gradeIds,
+      teachers_needed: teachers,
+      engagement: ['full_time', 'part_time', 'short_term', 'exam_prep'].includes(engagement) ? engagement : null,
+      gender_preference: gender === 'male' || gender === 'female' ? gender : null,
+      preferred_tutor_ids: preferred,
+      preferred_tutor_id: preferred[0] ?? null,
+      budget_note: optStr(form, 'budget_note')?.slice(0, 200) ?? null,
+      notes: optStr(form, 'notes')?.slice(0, 2000) ?? null,
+      source: 'web',
+    })
+    .select('reference')
+    .single()
+  if (error) {
+    console.error('school request insert', error.message)
+    return { error: 'We could not send your request. Please try again or call us.' }
+  }
+  redirect(`/request/success?ref=${encodeURIComponent(data.reference)}&school=1`)
 }
 
 export async function submitContact(_: ActionState, form: FormData): Promise<ActionState> {

@@ -15,10 +15,10 @@ export default async function ParentLayout({ children }: { children: React.React
       profile={profile}
       siteName={site.name}
       nav={[
-        { href: '/parent', label: n.overview, icon: <Home />, exact: true },
-        { href: '/parent/requests', label: n.requests, icon: <ListChecks /> },
-        { href: '/parent/placements', label: n.lessons, icon: <CalendarCheck /> },
-        { href: '/parent/invoices', label: n.invoices, icon: <ReceiptText /> },
+        { href: '/parent', label: n.overview, short: dict.fx.home, icon: <Home />, exact: true, tab: true },
+        { href: '/parent/requests', label: n.requests, icon: <ListChecks />, tab: true },
+        { href: '/parent/placements', label: n.lessons, icon: <CalendarCheck />, tab: true },
+        { href: '/parent/invoices', label: n.invoices, icon: <ReceiptText />, tab: true },
         { href: '/request', label: n.newRequest, icon: <Plus /> },
         { href: '/parent/children', label: n.children, icon: <Users /> },
         { href: '/parent/favorites', label: n.saved, icon: <Heart /> },

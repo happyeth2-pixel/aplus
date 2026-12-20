@@ -83,6 +83,7 @@ npm run test:db
    - `supabase/migrations/20261218000003_billing.sql`: placements, lessons, invoices, payouts, billing functions and views
    - `supabase/migrations/20261218000004_engagement.sql`: progress reports, reviews, referrals, online checkouts
    - `supabase/migrations/20261218000005_api_grants.sql`: table privileges for the API roles. New Supabase projects no longer grant these automatically; RLS still decides which rows each role sees.
+   - `supabase/migrations/20261219000006_schools_tutor_fees.sql`: school requests (schools ask the agency for teachers) and tutor fees (amounts a tutor pays the agency, e.g. after a school placement, paid by screenshot and verified by an admin).
 
    With the CLI, use the **Session pooler** connection string from *Project Settings → Database → Connect*. The direct `db.<ref>.supabase.co` host is IPv6-only:
    `npx supabase db push --db-url "postgresql://postgres.<ref>:<url-encoded-password>@aws-1-<region>.pooler.supabase.com:5432/postgres"`

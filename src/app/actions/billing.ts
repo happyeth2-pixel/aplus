@@ -328,3 +328,54 @@ export async function confirmAllLessons(form: FormData): Promise<ActionState> {
   revalidatePath('/parent', 'layout')
   return { ok: true }
 }
+
+// ---------------------------------------------------------------------------
+// Fees tutors pay the agency (e.g. after a school placement)
+// ---------------------------------------------------------------------------
+
+const CHARGE_KIND_VALUES = ['school_placement', 'family_placement', 'listing', 'other']
+
+export async function issueTutorCharge(_: ActionState, form: FormData): Promise<ActionState> {
+  const me = await requireAdmin()
+  const supabase = await createClient()
+  const tutorId = str(form, 'tutor_id')
+  const kind = str(form, 'kind')
+  const amount = Number(str(form, 'amount'))
+  const description = str(form, 'description')
+  const due = str(form, 'due_date')
+  const fieldErrors: Record<string, string> = {}
+  if (!tutorId) fieldErrors.tutor_id = 'Choose a tutor'
+  if (!CHARGE_KIND_VALUES.includes(kind)) fieldErrors.kind = 'Choose'
+  if (!(amount > 0) || amount > 1_000_000) fieldErrors.amount = 'Enter a positive amount'
+  if (description.length < 2) fieldErrors.description = 'Say what this fee is for'
+  if (due && !isDate(due)) fieldErrors.due_date = 'Invalid date'
+  if (Object.keys(fieldErrors).length) return { error: 'Please complete the highlighted fields.', fieldErrors }
+
+  const { error } = await supabase.from('tutor_charges').insert({
+    tutor_id: tutorId,
+    kind,
+    amount: Math.round(amount * 100) / 100,
+    description: description.slice(0, 300),
+    request_id: str(form, 'request_id') || null,
+    due_date: due || null,
+    created_by: me.id,
+  })
+  if (error) {
+    console.error('issueTutorCharge', error.message)
+    return fail(/relation|does not exist/i.test(error.message) ? 'Run the latest database migration (schools & tutor fees) first.' : 'Could not issue the fee.')
+  }
+  revalidatePath('/admin', 'layout')
+  return { ok: true, message: 'Fee issued. The tutor was notified and can pay from their dashboard.' }
+}
+
+export async function cancelTutorCharge(form: FormData): Promise<ActionState> {
+  await requireAdmin()
+  const supabase = await createClient()
+  const id = str(form, 'id')
+  const { data: pending } = await supabase.from('payments').select('id').eq('charge_id', id).in('status', ['pending', 'approved'])
+  if (pending?.length) return fail('This fee has payments. Reject them first.')
+  const { error } = await supabase.from('tutor_charges').update({ status: 'cancelled' }).eq('id', id).eq('status', 'open')
+  if (error) return fail('Could not cancel the fee.')
+  revalidatePath('/admin', 'layout')
+  return { ok: true }
+}

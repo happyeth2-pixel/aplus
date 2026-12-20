@@ -86,21 +86,30 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
   .card {
-    @apply rounded-2xl border border-ink/8 bg-white shadow-soft;
+    @apply rounded-3xl border border-ink/6 bg-white shadow-soft;
   }
   .eyebrow {
     @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-600;
   }
   .field-label {
-    @apply mb-1.5 block text-sm font-medium text-ink;
+    @apply mb-1.5 block text-sm font-bold text-ink/80;
   }
   .field-input {
-    @apply block w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-[15px] text-ink shadow-xs transition
-      placeholder:text-muted/60 hover:border-ink/25 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none
-      disabled:cursor-not-allowed disabled:bg-sand/60;
+    @apply block w-full rounded-2xl border-2 border-transparent bg-[#f3efe6] px-4 py-3 text-[15px] font-medium text-ink transition
+      placeholder:font-normal placeholder:text-ink/40 hover:bg-[#eee9de] focus:border-gold-400 focus:bg-white focus:ring-4 focus:ring-gold-400/20 focus:outline-none
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  select.field-input {
+    @apply cursor-pointer appearance-none pr-11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23f26b3a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+  }
+  input[type="file"].field-input {
+    @apply py-2.5 file:mr-3 file:rounded-full file:border-0 file:bg-brand-700 file:px-4 file:py-1.5 file:text-sm file:font-bold file:text-white;
   }
   .field-input[aria-invalid="true"] {
-    @apply border-red-500 focus:ring-red-500/15;
+    @apply border-red-400 bg-red-50/60 focus:ring-red-500/15;
   }
   .prose-plain p + p {
     @apply mt-4;

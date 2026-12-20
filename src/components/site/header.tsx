@@ -12,12 +12,13 @@ import type { Dict, Locale } from '@/lib/i18n/dictionaries'
 
 const NAV = [
   { href: '/tutors', key: 'tutors' },
+  { href: '/schools', key: 'schools' },
   { href: '/how-it-works', key: 'how' },
-  { href: '/subjects', key: 'subjects' },
   { href: '/pricing', key: 'pricing' },
 ] as const
 
 const MORE = [
+  { href: '/subjects', key: 'subjects' },
   { href: '/safety', key: 'safety' },
   { href: '/become-a-tutor', key: 'becomeTutor' },
 ] as const

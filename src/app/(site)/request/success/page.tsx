@@ -7,8 +7,9 @@ import { ButtonLink } from '@/components/ui/button'
 
 export const metadata: Metadata = { title: 'Request received', robots: { index: false } }
 
-export default async function RequestSuccessPage({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
-  const { ref } = await searchParams
+export default async function RequestSuccessPage({ searchParams }: { searchParams: Promise<{ ref?: string; school?: string }> }) {
+  const { ref, school } = await searchParams
+  const isSchool = school === '1'
   const [{ site }, profile] = await Promise.all([getSettings(), getCurrentProfile()])
   const reference = ref && /^REQ-\d+$/.test(ref) ? ref : null
   return (
@@ -23,11 +24,16 @@ export default async function RequestSuccessPage({ searchParams }: { searchParam
             Your reference number is <strong className="font-mono text-ink">{reference}</strong>. Please keep it.
           </p>
         )}
-        <p className="mt-3 text-muted">{site.callback_promise}. Please keep your phone nearby.</p>
+        <p className="mt-3 text-muted">
+          {isSchool ? 'We are shortlisting verified teachers for your school. ' : ''}
+          {site.callback_promise}. Please keep your phone nearby.
+        </p>
         <p className="mt-6 text-sm font-medium">Want to speak to us now?</p>
-        <ContactButtons site={site} className="mt-3 justify-center" message={`Hello, I just sent tutoring request ${reference ?? ''}.`} />
+        <ContactButtons site={site} className="mt-3 justify-center" message={`Hello, I just sent ${isSchool ? 'school teacher' : 'tutoring'} request ${reference ?? ''}.`} />
         <div className="mt-8 border-t border-ink/8 pt-6">
-          {profile ? (
+          {isSchool ? (
+            <ButtonLink href="/tutors" variant="secondary">Browse more teachers</ButtonLink>
+          ) : profile ? (
             <ButtonLink href="/parent/requests" variant="secondary">Track my requests</ButtonLink>
           ) : (
             <p className="text-sm text-muted">

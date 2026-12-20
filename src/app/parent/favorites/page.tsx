@@ -12,7 +12,7 @@ export default async function FavoritesPage() {
   const supabase = await createClient()
   const { data: favs } = await supabase.from('favorites').select('tutor_id').eq('parent_id', profile.id).order('created_at', { ascending: false })
   const ids = (favs ?? []).map((f) => f.tutor_id)
-  const [{ pricing }, tutorsRes] = await Promise.all([
+  const [{ pricing, site }, tutorsRes] = await Promise.all([
     getSettings(),
     ids.length ? supabase.from('public_tutors').select('*').in('id', ids) : Promise.resolve({ data: [] }),
   ])
@@ -23,7 +23,7 @@ export default async function FavoritesPage() {
       <PageHeader title="Saved tutors" description="Tutors you saved while browsing. Request one, or ask us to compare them for you." />
       {tutors.length ? (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {tutors.map((t) => <TutorCard key={t.id} tutor={t} showRate={pricing.show_tutor_rates} currency={pricing.currency} />)}
+          {tutors.map((t, i) => <TutorCard key={t.id} tutor={t} index={i} showRate={pricing.show_tutor_rates} currency={pricing.currency} office={{ phone: site.phone, whatsapp: site.whatsapp, name: site.name }} />)}
         </div>
       ) : (
         <EmptyState icon={Heart} title="No saved tutors" description="Tap “Save” on a tutor’s profile to keep them here." action={<ButtonLink href="/tutors">Browse tutors</ButtonLink>} />

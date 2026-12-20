@@ -9,6 +9,7 @@ import { DICTIONARIES, type Dict } from '@/lib/i18n/dictionaries'
 type F = Dict['footer']
 const columns = (t: F) => [
   { title: t.forParents, links: [['/tutors', t.browse], ['/request', t.request], ['/how-it-works', t.how], ['/pricing', t.pricing], ['/register', t.createAccount]] },
+  { title: t.forSchools, links: [['/schools', t.forSchools], ['/schools#pick', t.browse], ['/schools#form', t.request]] },
   { title: t.forTutors, links: [['/become-a-tutor', t.becomeTutor], ['/register/tutor', t.apply], ['/login', t.tutorLogin]] },
   { title: t.agency, links: [['/about', t.about], ['/safety', t.safety], ['/subjects', t.subjects], ['/faq', t.faq], ['/contact', t.contact]] },
 ]

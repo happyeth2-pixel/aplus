@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { AlertTriangle, ArrowRight, BadgeCheck, Briefcase, CalendarCheck, Wallet, CheckCircle2, Clock, Eye, XCircle } from 'lucide-react'
+import { AlertTriangle, ArrowRight, BadgeCheck, Briefcase, CalendarCheck, Wallet, CheckCircle2, Clock, Coins, Eye, PenLine, XCircle } from 'lucide-react'
 import { requireRole } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { loadOwnTutor } from '@/lib/tutor-data'
 import { getSettings } from '@/lib/settings'
 import { APPLICATION_STATUSES } from '@/lib/constants'
 import { formatDate, money } from '@/lib/format'
-import { Badge, PageHeader, Section, StatCard } from '@/components/ui/misc'
+import { Badge, DashHero, QuickTiles, Section, StatCard } from '@/components/ui/misc'
 import { ButtonLink } from '@/components/ui/button'
 import { ContactButtons } from '@/components/site/contact'
 import { AreaChart, BarChart, ChartCard, SERIES, bucketByMonth, lastMonths } from '@/components/dashboard/charts'
@@ -14,13 +14,15 @@ import { AreaChart, BarChart, ChartCard, SERIES, bucketByMonth, lastMonths } fro
 export default async function TutorHome() {
   const profile = await requireRole(['tutor'])
   const supabase = await createClient()
-  const [{ tutor, checklist }, { site }, { count: assignments }, { count: students }, { data: earnings }] = await Promise.all([
+  const [{ tutor, checklist }, { site, pricing }, { count: assignments }, { count: students }, { data: earnings }, { data: fees }] = await Promise.all([
     loadOwnTutor(profile.id),
     getSettings(),
     supabase.from('tutor_assignments').select('id', { count: 'exact', head: true }),
     supabase.from('tutor_placements').select('id', { count: 'exact', head: true }).in('status', ['trial', 'active']),
     supabase.from('tutor_earnings').select('tutor_amount, status, payout_reference').eq('status', 'paid').is('payout_reference', null),
+    supabase.from('tutor_charges').select('amount, paid_amount').eq('status', 'open'),
   ])
+  const feesDue = (fees ?? []).reduce((s, f) => s + Number(f.amount) - Number(f.paid_amount), 0)
   const ready = (earnings ?? []).reduce((s, e) => s + Number(e.tutor_amount), 0)
   const months = lastMonths(6)
   const [{ data: lessonRows }, { data: earnRows }] = await Promise.all([
@@ -35,7 +37,38 @@ export default async function TutorHome() {
 
   return (
     <>
-      <PageHeader title={`Hello, ${tutor.first_name || profile.full_name.split(' ')[0]}`} description="Your application, profile and assignments in one place." />
+      <DashHero
+        greeting={status.label}
+        title={`Hello, ${tutor.first_name || profile.full_name.split(' ')[0]} 👋`}
+        subtitle="Your profile, students, earnings and fees, all in one place."
+        actions={
+          <>
+            <ButtonLink href="/tutor/placements" size="sm" variant="gold"><PenLine className="size-4" /> Log a lesson</ButtonLink>
+            <ButtonLink href="/tutor/application" size="sm" variant="secondary">Edit my profile</ButtonLink>
+          </>
+        }
+      />
+
+      {feesDue > 0 && (
+        <a href="/tutor/payments" className="mb-6 flex items-center gap-4 rounded-3xl bg-gradient-to-r from-gold-500 to-sun p-4 text-white shadow-lg shadow-gold-500/25 transition hover:-translate-y-0.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/25"><Coins className="size-6" /></span>
+          <span className="flex-1">
+            <span className="block font-bold">You have a fee to pay A Plus: {money(feesDue, pricing.currency)}</span>
+            <span className="block text-sm text-white/85">Pay by bank or telebirr and upload the screenshot.</span>
+          </span>
+          <ArrowRight className="size-5" />
+        </a>
+      )}
+
+      <QuickTiles
+        items={[
+          { href: '/tutor/placements', label: 'Students & lessons', icon: CalendarCheck },
+          { href: '/tutor/assignments', label: 'Assignments', icon: Briefcase, badge: assignments ?? 0 },
+          { href: '/tutor/earnings', label: 'Earnings', icon: Wallet },
+          { href: '/tutor/payments', label: 'Fees to A Plus', icon: Coins, badge: (fees ?? []).length },
+          { href: '/tutor/application', label: 'My profile', icon: Eye },
+        ]}
+      />
 
       <StatusPanel status={tutor.application_status} correction={tutor.correction_notes} rejection={tutor.rejection_reason} submittedAt={tutor.submitted_at} progress={{ done, total: checklist.length }} />
 
@@ -58,7 +91,7 @@ export default async function TutorHome() {
       </div>
 
       {((students ?? 0) > 0 || ready > 0) && (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
           <StatCard label="Current students — log lessons" value={students ?? 0} icon={CalendarCheck} href="/tutor/placements" />
           <StatCard label="Earnings ready for payout" value={money(ready)} icon={Wallet} href="/tutor/earnings" tone="amber" />
         </div>

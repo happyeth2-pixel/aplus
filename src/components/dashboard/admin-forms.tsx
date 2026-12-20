@@ -146,7 +146,7 @@ export function CatalogForm({ table, extraLabel, extraOptions, item }: { table: 
       {extraOptions ? (
         <SelectField label={extraLabel} name="extra" defaultValue={item?.extra} options={extraOptions} />
       ) : (
-        <TextField label={extraLabel} name="extra" defaultValue={item?.extra ?? 'Addis Ababa'} />
+        <TextField label={extraLabel} name="extra" defaultValue={item?.extra ?? 'Sheger City'} />
       )}
       <TextField label="Order" name="sort_order" type="number" defaultValue={item?.sort_order ?? 0} />
       <SubmitButton size="md">{item ? 'Save' : 'Add'}</SubmitButton>

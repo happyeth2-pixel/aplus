@@ -1,8 +1,8 @@
 'use client'
 
-import { createContext, useActionState, useContext, useEffect, useId, useRef, type ComponentProps, type ReactNode } from 'react'
+import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useFormStatus } from 'react-dom'
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { AlertCircle, Check, CheckCircle2, Loader2, Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { ActionState } from '@/lib/types'
 import { buttonClass, type ButtonSize, type ButtonVariant } from './button'
@@ -123,7 +123,10 @@ export function PhoneField({ label = 'Phone number', hint, className, ...props }
     <Field label={label} name={props.name} hint={hint ?? 'Ethiopian mobile number, e.g. 0911 234 567'} required={props.required} className={className}>
       {(a) => (
         <div className="flex">
-          <span className="inline-flex items-center rounded-l-xl border border-r-0 border-ink/15 bg-sand/60 px-3 text-sm font-medium whitespace-nowrap text-muted">
+          <span className="inline-flex items-center gap-1.5 rounded-l-2xl bg-brand-700 px-3.5 text-sm font-bold whitespace-nowrap text-white">
+            <span className="flex h-3.5 w-5 flex-col overflow-hidden rounded-[3px]" aria-hidden>
+              <span className="flex-1 bg-[#078930]" /><span className="flex-1 bg-[#fcdd09]" /><span className="flex-1 bg-[#da121a]" />
+            </span>
             +251
           </span>
           <input
@@ -182,7 +185,9 @@ export function SelectField({
   )
 }
 
-/** Checkbox pills, for choosing several subjects / grades / locations. */
+const PILL_COLORS = ['#22568a', '#f26b3a', '#10b5a0', '#8b5cf6', '#e09a00', '#f43f7f', '#2f9bff']
+
+/** Checkbox pills, for choosing several subjects / grades / locations. Checked pills fill with colour. */
 export function CheckboxGroup({
   legend,
   name,
@@ -205,13 +210,16 @@ export function CheckboxGroup({
       <legend className="field-label">{legend}</legend>
       {hint && <p className="-mt-1 mb-2 text-sm text-muted">{hint}</p>}
       <div className={cn('flex flex-wrap gap-2', columns === 2 && 'grid grid-cols-2', columns === 3 && 'grid grid-cols-2 sm:grid-cols-3')}>
-        {options.map((o) => (
+        {options.map((o, i) => (
           <label
             key={o.value}
-            className="group relative inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink/15 bg-white px-3.5 py-2 text-sm transition hover:border-brand-400 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-800 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-500/20"
+            style={{ ['--pill' as string]: PILL_COLORS[i % PILL_COLORS.length] }}
+            className="group relative inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f3efe6] px-3.5 py-2 text-sm font-semibold text-ink/80 transition select-none hover:bg-[#ebe5d8] active:scale-95 has-[:checked]:bg-[var(--pill)] has-[:checked]:text-white has-[:checked]:shadow-md has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-gold-400/30"
           >
             <input type="checkbox" name={name} value={o.value} defaultChecked={selected.has(String(o.value))} className="peer sr-only" />
-            <span className="size-3.5 rounded-full border border-ink/25 transition peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:shadow-[inset_0_0_0_2px_white]" />
+            <span className="grid size-4 place-items-center rounded-full bg-white ring-2 ring-[var(--pill)]/50 transition peer-checked:ring-white/60">
+              <Check className="size-3 text-[var(--pill)] opacity-0 transition peer-checked:opacity-100 group-has-[:checked]:opacity-100" strokeWidth={3.5} />
+            </span>
             {o.label}
           </label>
         ))}
@@ -223,7 +231,7 @@ export function CheckboxGroup({
 
 export function Toggle({ name, label, description, defaultChecked }: { name: string; label: ReactNode; description?: ReactNode; defaultChecked?: boolean }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-ink/10 bg-white p-4 transition hover:border-ink/20">
+    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl bg-[#f7f4ed] p-4 ring-1 ring-ink/5 transition hover:bg-[#f1ece1] has-[:checked]:bg-gold-50 has-[:checked]:ring-gold-300">
       <span>
         <span className="block text-sm font-semibold text-ink">{label}</span>
         {description && <span className="mt-0.5 block text-sm text-muted">{description}</span>}
@@ -231,7 +239,7 @@ export function Toggle({ name, label, description, defaultChecked }: { name: str
       <input type="hidden" name={name} value="false" />
       <span className="relative mt-0.5 inline-flex shrink-0">
         <input type="checkbox" name={name} value="true" defaultChecked={defaultChecked} className="peer sr-only" />
-        <span className="h-6 w-11 rounded-full bg-ink/15 transition peer-checked:bg-brand-600 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-500/25" />
+        <span className="h-6 w-11 rounded-full bg-ink/15 transition peer-checked:bg-gradient-to-r peer-checked:from-gold-500 peer-checked:to-sun peer-focus-visible:ring-4 peer-focus-visible:ring-gold-400/30" />
         <span className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
       </span>
     </label>
@@ -258,5 +266,97 @@ export function SubmitButton({
       {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {pending ? pendingText ?? 'Saving…' : children}
     </button>
+  )
+}
+
+const SECTION_COLORS = ['#22568a', '#f26b3a', '#10b5a0', '#8b5cf6', '#e09a00']
+
+/** A numbered, coloured block that groups related fields in a long form. */
+export function FormSection({ n, title, hint, children, className }: { n: number; title: ReactNode; hint?: ReactNode; children: ReactNode; className?: string }) {
+  const color = SECTION_COLORS[(n - 1) % SECTION_COLORS.length]
+  return (
+    <fieldset className={cn('relative space-y-5 rounded-[1.6rem] bg-white p-5 ring-1 ring-ink/8 sm:p-6', className)} style={{ ['--sec' as string]: color }}>
+      <span className="pointer-events-none absolute inset-x-6 top-0 h-1 rounded-b-full bg-[var(--sec)]" aria-hidden />
+      <legend className="sr-only">{title}</legend>
+      <div className="flex items-center gap-3" aria-hidden>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--sec)] font-display text-base font-bold text-white shadow-md">{n}</span>
+        <span>
+          <span className="block font-display text-lg leading-tight font-bold text-ink">{title}</span>
+          {hint && <span className="block text-sm text-muted">{hint}</span>}
+        </span>
+      </div>
+      {children}
+    </fieldset>
+  )
+}
+
+/** Big tappable radio cards (better than a dropdown on phones). */
+export function RadioCards({
+  legend,
+  name,
+  options,
+  defaultValue,
+  columns = 2,
+}: {
+  legend: ReactNode
+  name: string
+  options: { value: string; label: string; icon?: ReactNode }[]
+  defaultValue?: string
+  columns?: 2 | 3 | 4
+}) {
+  const error = useFieldError(name)
+  return (
+    <fieldset>
+      <legend className="field-label">{legend}</legend>
+      <div className={cn('grid gap-2', columns === 2 && 'grid-cols-2', columns === 3 && 'grid-cols-2 sm:grid-cols-3', columns === 4 && 'grid-cols-2 sm:grid-cols-4')}>
+        {options.map((o, i) => (
+          <label
+            key={o.value}
+            style={{ ['--pill' as string]: PILL_COLORS[i % PILL_COLORS.length] }}
+            className="relative flex cursor-pointer flex-col items-start gap-2 rounded-2xl bg-[#f3efe6] p-3.5 text-sm font-bold text-ink/80 transition select-none hover:bg-[#ebe5d8] active:scale-[0.98] has-[:checked]:bg-white has-[:checked]:text-ink has-[:checked]:shadow-lg has-[:checked]:ring-2 has-[:checked]:ring-[var(--pill)] has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-gold-400/30"
+          >
+            <input type="radio" name={name} value={o.value} defaultChecked={defaultValue === o.value} className="peer sr-only" />
+            {o.icon && <span className="grid size-9 place-items-center rounded-xl bg-[var(--pill)] text-white [&>svg]:size-5">{o.icon}</span>}
+            {o.label}
+            <span className="absolute top-3 right-3 grid size-5 place-items-center rounded-full bg-[var(--pill)] text-white opacity-0 transition peer-checked:opacity-100">
+              <Check className="size-3.5" strokeWidth={3} />
+            </span>
+          </label>
+        ))}
+      </div>
+      {error && <p className="mt-1.5 text-sm text-red-700">{error}</p>}
+    </fieldset>
+  )
+}
+
+/** Number input with big − / + buttons. */
+export function NumberStepper({ label, name, min = 1, max = 99, defaultValue = 1, hint }: { label: ReactNode; name: string; min?: number; max?: number; defaultValue?: number; hint?: ReactNode }) {
+  const [value, setValue] = useState(defaultValue)
+  const clamp = (n: number) => Math.min(max, Math.max(min, Number.isFinite(n) ? n : min))
+  const btn = 'grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-700 shadow-sm ring-1 ring-ink/10 transition hover:bg-gold-50 active:scale-90 disabled:opacity-40'
+  return (
+    <Field label={label} name={name} hint={hint}>
+      {(a) => (
+        <div className="flex items-center gap-2 rounded-2xl bg-[#f3efe6] p-1.5">
+          <button type="button" className={btn} onClick={() => setValue((v) => clamp(v - 1))} disabled={value <= min} aria-label="Fewer">
+            <Minus className="size-5" strokeWidth={2.6} />
+          </button>
+          <input
+            {...a}
+            name={name}
+            type="number"
+            inputMode="numeric"
+            min={min}
+            max={max}
+            value={value}
+            onChange={(e) => setValue(clamp(Number(e.target.value)))}
+            className="w-full min-w-0 bg-transparent text-center font-display text-2xl font-bold text-ink [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+          />
+          <button type="button" className={btn} onClick={() => setValue((v) => clamp(v + 1))} disabled={value >= max} aria-label="More">
+            <Plus className="size-5" strokeWidth={2.6} />
+          </button>
+        </div>
+      )}
+    </Field>
   )
 }

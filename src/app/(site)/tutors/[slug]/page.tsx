@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, BadgeCheck, BookOpen, Briefcase, CalendarDays, Clock, GraduationCap, Languages, MapPin, ShieldCheck, Star } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, BookOpen, Briefcase, CalendarDays, Clock, GraduationCap, Languages, MapPin, ShieldCheck, School, Star } from 'lucide-react'
 import { getPublicTutor, getTutorReviews } from '@/lib/tutors'
 import { getSettings } from '@/lib/settings'
 import { getCurrentProfile } from '@/lib/auth'
@@ -200,9 +200,12 @@ export default async function TutorProfilePage({ params }: Props) {
             <ButtonLink href={`/request?tutor=${tutor.slug}`} size="lg" className="mt-5 w-full">
               <CalendarDays className="size-5" /> Request {tutor.first_name}
             </ButtonLink>
+            <ButtonLink href={`/schools?tutor=${tutor.slug}#form`} variant="secondary" className="mt-2.5 w-full">
+              <School className="size-4" /> Hire for my school
+            </ButtonLink>
             <p className="mt-3 text-center text-xs text-muted">No payment now. Our office will call you to confirm.</p>
             <div className="mt-5 border-t border-ink/8 pt-5">
-              <p className="mb-3 text-sm font-medium">Prefer to talk?</p>
+              <p className="mb-3 text-sm font-medium">Talk to {site.name}, not the tutor directly:</p>
               <ContactButtons site={site} size="sm" message={`Hello, I am interested in tutor ${tutor.display_name} (${site.name}).`} />
             </div>
           </div>

@@ -1,8 +1,12 @@
 import Link from 'next/link'
-import { BadgeCheck, BookOpen, GraduationCap, MapPin, Star } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { BadgeCheck, BookOpen, GraduationCap, MapPin, Phone, Star } from 'lucide-react'
 import type { PublicTutor } from '@/lib/types'
 import { money, photoUrl } from '@/lib/format'
+import { telLink, whatsappLink } from '@/lib/phone'
 import { Avatar, Badge } from '@/components/ui/misc'
+import { LogoMark } from './logo'
+import { WhatsAppIcon } from './contact'
 import { DICTIONARIES, fmt, type Dict } from '@/lib/i18n/dictionaries'
 
 type C = Dict['card']
@@ -26,14 +30,34 @@ export function SampleBadge({ t = EN }: { t?: C }) {
 
 const SLEEVES = ['#1e3952', '#f26b3a', '#10b5a0', '#8b5cf6', '#e09a00', '#f43f7f', '#2f9bff']
 
+/** The agency's own contact numbers. Tutors' numbers are never shown publicly. */
+export interface OfficeContact { phone: string; whatsapp: string; name: string }
+
 /**
  * Tutor card styled as a record sleeve: hovering lifts the sleeve and slides the record
- * (the tutor's photo as its label) out to the side. Clicking opens the profile.
+ * (the tutor's photo as its label) out to the side. Clicking opens the profile; the strip
+ * at the bottom books through the A Plus office (or holds a custom action, e.g. "Add").
  */
-export function TutorCard({ tutor, showRate = true, currency = 'ETB', t = EN, index = 0 }: { tutor: PublicTutor; showRate?: boolean; currency?: string; t?: C; index?: number }) {
+export function TutorCard({
+  tutor,
+  showRate = true,
+  currency = 'ETB',
+  t = EN,
+  index = 0,
+  office,
+  action,
+}: {
+  tutor: PublicTutor
+  showRate?: boolean
+  currency?: string
+  t?: C
+  index?: number
+  office?: OfficeContact | null
+  action?: ReactNode
+}) {
   const color = SLEEVES[index % SLEEVES.length]
   return (
-    <Link href={`/tutors/${tutor.slug}`} className="sleeve group relative block focus-visible:outline-offset-4">
+    <div className="sleeve group relative">
       {/* the record */}
       <span
         aria-hidden
@@ -47,6 +71,7 @@ export function TutorCard({ tutor, showRate = true, currency = 'ETB', t = EN, in
 
       {/* the sleeve */}
       <div className="relative z-10 flex h-full flex-col overflow-hidden rounded-[1.4rem] bg-white shadow-soft ring-1 ring-ink/8 transition-shadow duration-500 group-hover:shadow-lift">
+        <Link href={`/tutors/${tutor.slug}`} className="absolute inset-0 z-10 rounded-[1.4rem] focus-visible:outline-offset-4" aria-label={`${tutor.display_name} · ${t.viewProfile.replace('→', '').trim()}`} />
         <div className="relative">
         <div className="relative h-28 overflow-hidden" style={{ background: color }}>
           <span className="absolute inset-0 opacity-25 [background:repeating-linear-gradient(-45deg,transparent_0_10px,rgba(255,255,255,0.35)_10px_11px)]" aria-hidden />
@@ -119,8 +144,45 @@ export function TutorCard({ tutor, showRate = true, currency = 'ETB', t = EN, in
             <span className="text-sm font-bold transition group-hover:translate-x-1" style={{ color }}>{t.viewProfile}</span>
           </div>
         </div>
+        <BookingStrip tutor={tutor} t={t} office={office} action={action} />
       </div>
-    </Link>
+    </div>
+  )
+}
+
+/** Bottom strip: contact the A Plus office about this tutor, never the tutor directly. */
+function BookingStrip({ tutor, t, office, action }: { tutor: PublicTutor; t: C; office?: OfficeContact | null; action?: ReactNode }) {
+  const tel = office ? telLink(office.phone) : null
+  const wa = office ? whatsappLink(office.whatsapp || office.phone, `Hello ${office.name}, I am interested in tutor ${tutor.display_name} (${tutor.slug}).`) : null
+  return (
+    <div className="relative z-20 flex items-center gap-3 bg-gradient-to-r from-brand-800 to-brand-600 px-4 py-3 text-white">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/95 p-1">
+        <LogoMark priority={false} className="h-6" />
+      </span>
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block truncate text-[13px] font-bold">{t.bookVia}</span>
+        <span className="block truncate text-[11px] text-white/65">{t.officeOnly}</span>
+      </span>
+      {action ?? (
+        <span className="flex shrink-0 items-center gap-1.5">
+          {tel && (
+            <a href={tel} aria-label={`${t.call} ${office?.name ?? ''}`} className="grid size-9 place-items-center rounded-full bg-white/15 transition hover:bg-white/25">
+              <Phone className="size-4" />
+            </a>
+          )}
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid size-9 place-items-center rounded-full bg-[#25D366] transition hover:scale-105">
+              <WhatsAppIcon className="size-4" />
+            </a>
+          )}
+          {!tel && !wa && (
+            <Link href={`/request?tutor=${tutor.slug}`} className="rounded-full bg-gold-500 px-3.5 py-2 text-xs font-bold shadow-md shadow-black/10 transition hover:bg-gold-400">
+              {t.request}
+            </Link>
+          )}
+        </span>
+      )}
+    </div>
   )
 }
 

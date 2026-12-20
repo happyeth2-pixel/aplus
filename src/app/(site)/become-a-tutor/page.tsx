@@ -8,7 +8,7 @@ import { ContactButtons } from '@/components/site/contact'
 
 export const metadata: Metadata = {
   title: 'Become a home tutor',
-  description: 'Teachers, graduates and university students: join a verified home tutoring agency in Addis Ababa.',
+  description: 'Teachers, graduates and university students: join a verified home tutoring agency in Sheger City and Addis Ababa.',
 }
 
 export default async function BecomeTutorPage() {
@@ -40,7 +40,8 @@ export default async function BecomeTutorPage() {
         )}
         {open && (
           <p className="mt-4 text-sm text-muted">
-            {fee ? <>Registration fee: <strong>{money(registration.tutor_fee_amount, pricing.currency)}</strong> (verified by our office).</> : 'Registration is free.'}
+            {fee ? <>Registration fee: <strong>{money(registration.tutor_fee_amount, pricing.currency)}</strong> (verified by our office).</> : 'Registration is free.'}{' '}
+            We place tutors with families and with schools. When we place you at a school, you pay {site.name} a placement fee that we agree with you before you start.
           </p>
         )}
       </PageHero>

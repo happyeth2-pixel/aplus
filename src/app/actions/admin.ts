@@ -484,7 +484,7 @@ export async function saveCatalogItem(_: ActionState, form: FormData): Promise<A
   const row: Record<string, unknown> = { name, name_am: optStr(form, 'name_am'), sort_order: Number(str(form, 'sort_order')) || 0 }
   if (table === 'subjects') row.category = str(form, 'extra') || 'general'
   if (table === 'grades') row.level = str(form, 'extra') || 'other'
-  if (table === 'locations') row.city = str(form, 'extra') || 'Addis Ababa'
+  if (table === 'locations') row.city = str(form, 'extra') || 'Sheger City'
   const supabase = await createClient()
   const id = Number(str(form, 'id'))
   const { error } = id ? await supabase.from(table).update(row).eq('id', id) : await supabase.from(table).insert(row)

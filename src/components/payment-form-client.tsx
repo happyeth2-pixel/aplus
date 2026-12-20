@@ -48,10 +48,12 @@ export function PaymentFormClient({
   currency,
   methods,
   invoiceId,
+  chargeId,
 }: {
   userId: string
-  purpose: 'tutor_registration' | 'parent_registration' | 'invoice'
+  purpose: 'tutor_registration' | 'parent_registration' | 'invoice' | 'tutor_fee'
   invoiceId?: string
+  chargeId?: string
   amount: number
   currency: string
   methods: PaymentMethod[]
@@ -69,6 +71,7 @@ export function PaymentFormClient({
     <ActionForm action={submitPayment} className="space-y-6">
       <input type="hidden" name="purpose" value={purpose} />
       {invoiceId && <input type="hidden" name="invoice_id" value={invoiceId} />}
+      {chargeId && <input type="hidden" name="charge_id" value={chargeId} />}
 
       {/* 1. method */}
       <fieldset>

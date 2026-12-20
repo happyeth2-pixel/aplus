@@ -60,8 +60,29 @@ export const PAYMENT_PURPOSES: Record<string, string> = {
   parent_registration: 'Parent registration fee',
   placement_fee: 'Placement fee',
   tuition: 'Tutoring fee',
+  tutor_fee: 'Tutor fee to A Plus',
   other: 'Other',
 }
+
+export const ENGAGEMENTS = [
+  { value: 'full_time', label: 'Full-time teacher' },
+  { value: 'part_time', label: 'Part-time teacher' },
+  { value: 'short_term', label: 'Short-term / substitute' },
+  { value: 'exam_prep', label: 'Exam preparation' },
+] as const
+export const engagementLabel = (v: string | null | undefined) => ENGAGEMENTS.find((e) => e.value === v)?.label ?? '—'
+
+export const CHARGE_KINDS: Record<string, string> = {
+  school_placement: 'School placement fee',
+  family_placement: 'Family placement fee',
+  listing: 'Listing fee',
+  other: 'Other fee',
+}
+export const CHARGE_STATUSES = {
+  open: { label: 'Unpaid', tone: 'amber' },
+  paid: { label: 'Paid', tone: 'green' },
+  cancelled: { label: 'Cancelled', tone: 'gray' },
+} as const
 
 export const CONTACT_KINDS = [
   { value: 'general', label: 'General question' },

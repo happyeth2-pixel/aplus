@@ -8,7 +8,7 @@ import { optStr, str } from '@/lib/format'
 import type { ActionState, Profile } from '@/lib/types'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
-type Due = { amount: number; purpose: string; invoiceId: string | null; label: string } | { error: string }
+type Due = { amount: number; purpose: string; invoiceId: string | null; chargeId?: string | null; label: string } | { error: string }
 
 /**
  * What the user owes for this item. Always computed on the server from
@@ -18,6 +18,19 @@ async function amountDue(profile: Profile, supabase: Supabase, form: FormData): 
   const { registration } = await getSettings()
   const purpose = str(form, 'purpose')
   const invoiceId = str(form, 'invoice_id') || null
+  const chargeId = str(form, 'charge_id') || null
+
+  if (chargeId) {
+    if (profile.role !== 'tutor') return { error: 'Only the tutor can pay this fee.' }
+    // RLS returns only the tutor's own charges.
+    const { data: ch } = await supabase.from('tutor_charges').select('id, reference, amount, paid_amount, status').eq('id', chargeId).maybeSingle()
+    if (!ch || ch.status !== 'open') return { error: 'This fee is not open for payment.' }
+    const { data: pending } = await supabase.from('payments').select('id').eq('charge_id', chargeId).eq('status', 'pending')
+    if (pending?.length) return { error: 'You already submitted a payment for this fee. It is being verified by our office.' }
+    const amount = Math.round((Number(ch.amount) - Number(ch.paid_amount)) * 100) / 100
+    if (!(amount > 0)) return { error: 'Nothing is due on this fee.' }
+    return { amount, purpose: 'tutor_fee', invoiceId: null, chargeId, label: `Fee ${ch.reference}` }
+  }
 
   if (invoiceId) {
     if (profile.role !== 'parent') return { error: 'Only the family can pay this invoice.' }
@@ -68,6 +81,7 @@ export async function submitPayment(_: ActionState, form: FormData): Promise<Act
     purpose: due.purpose,
     amount: due.amount,
     invoice_id: due.invoiceId,
+    ...(due.chargeId ? { charge_id: due.chargeId } : {}),
     method_id: method.id,
     transaction_ref: txRef,
     proof_path: proofPath,
